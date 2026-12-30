@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="{{pageClass}}">
+<head>
+{{head}}
+<title>{{name}} | תספורות גברים, זקן וקביעת תור</title>
+<meta name="description" content="{{name}}: תספורות גברים, עיצוב זקן וגילוח בסכין. בוחרים שירות, יום ושעה ושולחים בקשה לתור מהטלפון.">
+<link rel="canonical" href="{{site}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="{{name}}">
+<meta property="og:title" content="{{name}}">
+<meta property="og:description" content="תספורות גברים, זקן וגילוח בסכין. שולחים בקשה לתור מהטלפון.">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="עמוד ספרים אדום, כחול ולבן ליד השם {{owner}}">
+<meta name="twitter:card" content="summary_large_image">
+{{schema}}
+</head>
+<body>
+<a class="skip" href="#book">דילוג לקביעת תור</a>
+{{demoBar}}
+<header>
+  <a class="logo" href="#top">{{owner}}</a>
+  <nav aria-label="ראשי">
+    <a href="#services">שירותים</a>
+    <a href="#gallery">תספורות</a>
+    {{navAbout}}
+    {{navFaq}}
+    <a href="#visit">שעות וקשר</a>
+    <a class="btn" href="#book">קביעת תור</a>
+  </nav>
+  <button type="button" class="open" id="menuOpen" aria-haspopup="dialog">תפריט</button>
+</header>
+<dialog class="panel" id="panel" aria-label="תפריט">
+  <button type="button" class="open" data-close>סגירה</button>
+  <nav aria-label="תפריט נייד">
+    <a href="#services">שירותים</a>
+    <a href="#gallery">תספורות</a>
+    {{navAbout}}
+    {{navFaq}}
+    <a href="#visit">שעות וקשר</a>
+    <a class="btn" href="#book">קביעת תור</a>
+  </nav>
+</dialog>
+
+<main>
+<div id="story">
+  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt="" width="390" height="780" fetchpriority="high"></picture></div></div>
+  <section class="hero" id="top">
+    <button type="button" class="pause" id="pause" aria-pressed="false">עצירת התנועה</button>
+    <h1><span>המספרה של</span> <b>{{owner}}</b></h1>
+    <div class="say">
+      <p>תספורות, זקן וגילוח בסכין.</p>
+      <a class="btn" href="#book" id="heroBtn">קביעת תור</a>
+    </div>
+  </section>
+  <section class="step white">
+    <div class="say">
+      <h2>קודם מדברים</h2>
+      <p>איך השיער מסתדר בבוקר, מה עבד בתספורת הקודמת ומה פחות. אפשר להביא תמונה.</p>
+    </div>
+  </section>
+  <section class="step blue">
+    <div class="say">
+      <h2>אחר כך חותכים</h2>
+      <p>מכונה לצדדים, מספריים למעלה, ומעבר נקי ביניהם. עוצרים באמצע ומראים במראה.</p>
+    </div>
+  </section>
+  <section class="step red">
+    <div class="say">
+      <h2>ומסיימים בסכין</h2>
+      <p>קו נקי בעורף ובפאות, מגבת חמה, והסבר קצר איך לסדר את זה לבד בבית.</p>
+    </div>
+  </section>
+</div>
+
+<section class="band services" id="services">
+  <h2>שירותים ומחירים</h2>
+  <p class="lead">נוגעים בשירות כדי לבחור אותו לתור.{{priceTag}}</p>
+  <ul class="cards" id="menu">
+{{services}}
+  </ul>
+</section>
+
+<section class="band red slant gallery" id="gallery">
+  <h2>איזו תספורת מתאימה לך?</h2>
+  <p class="lead">{{galleryNote}}</p>
+  <div class="looks">
+    <div class="lookbox">
+      <button type="button" class="look" id="look" aria-haspopup="dialog" aria-label="פתיחת התמונה בגדול"><span class="frame" id="frame">{{galleryFirst}}</span></button>
+      {{galleryTag}}
+    </div>
+    <ul id="lookList">
+{{galleryList}}
+    </ul>
+  </div>
+  <h3>העבודה מקרוב</h3>
+  <div class="strip" tabindex="0" role="region" aria-label="תמונות, אפשר לגלול הצידה">
+{{closeups}}
+  </div>
+</section>
+
+{{about}}
+
+<section class="band blue slant book" id="book">
+  <div class="wrap">
+    <div class="intro">
+      <h2>קביעת תור</h2>
+      <p>בוחרים, משאירים פרטים ושולחים בקשה. התור נקבע רק אחרי שהמספרה מאשרת.</p>
+      <div class="ticket" id="ticket" aria-live="polite">
+        <p class="state" id="state">בקשה בהכנה</p>
+        <p class="what" id="tWhat"></p>
+        <dl>
+          <div><dt>מתי</dt><dd id="tWhen"></dd></div>
+          <div><dt>זמן משוער</dt><dd id="tMin"></dd></div>
+          <div><dt>מחיר{{priceTag}}</dt><dd id="tPrice"></dd></div>
+        </dl>
+      </div>
+    </div>
+    <form id="form" novalidate>
+      <noscript><p>כדי לבחור תור באתר צריך להפעיל JavaScript בדפדפן.</p></noscript>
+      <fieldset id="fService" tabindex="-1"><legend>1. שירות</legend><div class="chips wrapit">
+{{serviceChips}}
+      </div></fieldset>
+      <fieldset><legend>2. יום</legend><div class="chips days" id="fDay" tabindex="-1"></div></fieldset>
+      <fieldset aria-describedby="timeNote"><legend>3. שעה מועדפת</legend>
+        <div class="chips times" id="fTime" tabindex="-1"></div>
+        <p class="hint" id="timeNote">אלה שעות הפתיחה{{hoursTag}}, ולא בדיקה של תורים פנויים. המספרה תאשר אם השעה פנויה.</p>
+      </fieldset>
+      <div class="pair">
+        <div><label for="fName">4. שם</label>
+        <input id="fName" name="name" required maxlength="60" aria-describedby="note" autocomplete="name" placeholder="איך קוראים לך?"></div>
+        <div><label for="fPhone">5. טלפון נייד</label>
+        <input id="fPhone" name="tel" type="tel" inputmode="tel" required maxlength="20" aria-describedby="note" autocomplete="tel" dir="ltr" placeholder="05X-XXX-XXXX"></div>
+      </div>
+      <p class="hint">השם והטלפון משמשים רק להכנת הבקשה לתור, והאתר לא שומר אותם. <a href="privacy.html" target="_blank">מדיניות הפרטיות</a></p>
+      <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
+      <button class="btn" id="send" type="submit">{{sendLabel}}</button>
+      <p class="note" id="note" role="alert"></p>
+      <div class="done" id="done" tabindex="-1" hidden>
+        <h3 id="doneTitle"></h3>
+        <p id="doneText"></p>
+        <pre id="doneMsg"></pre>
+        <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+{{reviews}}
+{{faq}}
+
+<section class="band visit" id="visit">
+  <div class="wrap">
+    <div>
+      <h2>שעות פתיחה</h2>
+      {{hoursLead}}
+      <ul id="hours">
+{{hours}}
+      </ul>
+    </div>
+    <div>
+      <h2>דברו איתנו</h2>
+      <dl class="ways">
+{{ways}}
+      </dl>
+      <h3>לפני שמגיעים</h3>
+      <p>עדיף להגיע עם שיער יבש ובלי ג׳ל.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="slant">
+  <p class="big" aria-hidden="true">{{owner}}</p>
+  <div class="foot">
+    <p>{{name}}</p>
+    <p><a href="#services">שירותים</a> <a href="#gallery">תספורות</a> <a href="#book">קביעת תור</a> <a href="#visit">שעות וקשר</a></p>
+    <p><a href="accessibility.html">הצהרת נגישות</a> <a href="privacy.html">מדיניות פרטיות</a> <a href="terms.html">תנאי שימוש</a></p>
+    {{sample}}
+  </div>
+</footer>
+
+<a class="btn dock" id="dock" href="#book">קביעת תור</a>
+
+<dialog class="light" id="light" aria-label="תמונה בגדול">
+  <figure><img id="lightImg" alt="" width="900" height="1125"><figcaption><b id="lightName" lang="en" dir="ltr"></b> <span id="lightText"></span> {{galleryTag}}</figcaption></figure>
+  <div class="tools">
+    <button type="button" data-step="-1">הקודמת</button>
+    <button type="button" data-step="1">הבאה</button>
+    <button type="button" data-close>סגירה</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js?v={{av}}"></script>
+</body>
+</html>
