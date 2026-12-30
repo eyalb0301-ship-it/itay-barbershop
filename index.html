@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>המספרה של איתי</title>
+<meta name="claude:search" content="A phone-first Hebrew website for a barbershop, with a large 3D chrome and glass barber pole that moves as you scroll over red, white and blue screens. Visitors swipe black and white close-up photos, read the services and prices, then pick a service, day and hour to prepare a booking message for WhatsApp. Also a barber shop landing page, hair salon site, appointment booking page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="המספרה של איתי: תספורות, זקן וגילוח בסכין. בוחרים שירות, יום ושעה וקובעים תור מהטלפון.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="המספרה של איתי">
+<meta property="og:description" content="תספורות, זקן וגילוח בסכין. קובעים תור מהטלפון.">
+<meta property="og:url" content="https://eyalb0301-ship-it.github.io/itay-barbershop/">
+<meta property="og:image" content="https://eyalb0301-ship-it.github.io/itay-barbershop/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#c60f27">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Noto+Sans+Hebrew:wdth,wght@62.5..100,100..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#book">דילוג לקביעת תור</a>
+
+<header>
+  <a class="logo" href="#top">איתי</a>
+  <nav aria-label="ראשי">
+    <a href="#services">שירותים</a>
+    <a href="#visit">שעות והגעה</a>
+    <a class="btn" href="#book">קביעת תור</a>
+  </nav>
+</header>
+
+<main>
+<div id="story">
+  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt=""></picture></div></div>
+
+  <section class="hero" id="top">
+    <h1><span>המספרה של</span> <b>איתי</b></h1>
+    <div class="say">
+      <p>תספורות, זקן וגילוח בסכין.</p>
+      <a class="btn" href="#book" id="heroBtn">קביעת תור</a>
+    </div>
+  </section>
+
+  <section class="step white">
+    <div class="say">
+      <h2>קודם מדברים</h2>
+      <p>איך השיער מסתדר בבוקר, מה עבד בתספורת הקודמת ומה פחות. אפשר להביא תמונה.</p>
+    </div>
+  </section>
+
+  <section class="step blue">
+    <div class="say">
+      <h2>אחר כך חותכים</h2>
+      <p>מכונה לצדדים, מספריים למעלה, ומעבר נקי ביניהם. עוצרים באמצע ומראים במראה.</p>
+    </div>
+  </section>
+
+  <section class="step red">
+    <div class="say">
+      <h2>ומסיימים בסכין</h2>
+      <p>קו נקי בעורף ובפאות, מגבת חמה, והסבר קצר איך לסדר את זה לבד בבית.</p>
+    </div>
+  </section>
+</div>
+
+<section class="band services" id="services">
+  <h2>שירותים ומחירים</h2>
+  <p class="lead">המחירים והשעות כרגע לדוגמה. נוגעים בשירות כדי לבחור אותו לתור.</p>
+  <ul id="menu"></ul>
+</section>
+
+<section class="band red shots" id="shots">
+  <h2>העבודה מקרוב</h2>
+  <div class="strip" tabindex="0" role="region" aria-label="תמונות, אפשר לגלול הצידה">
+    <figure><img src="photos/clipper.webp" alt="מכונת תספורת עוברת לאורך העורף" width="900" height="1125" loading="lazy"><figcaption>מכונה</figcaption></figure>
+    <figure><img src="photos/scissors.webp" alt="מספריים חותכים את החלק העליון של השיער" width="900" height="1125" loading="lazy"><figcaption>מספריים</figcaption></figure>
+    <figure><img src="photos/brush.webp" alt="מברשת מורחת קצף גילוח על הצוואר" width="900" height="1125" loading="lazy"><figcaption>קצף</figcaption></figure>
+    <figure><img src="photos/chair.webp" alt="כיסא ספרים מעור וכרום" width="900" height="1125" loading="lazy"><figcaption>כיסא</figcaption></figure>
+  </div>
+</section>
+
+<section class="band book" id="book">
+  <div class="wrap">
+    <div class="intro">
+      <h2>קביעת תור</h2>
+      <p>שלוש בחירות, והודעה מוכנה נשלחת למספרה בוואטסאפ. התור נקבע סופית כשמתקבל אישור.</p>
+    </div>
+    <form id="form" novalidate>
+      <fieldset><legend>שירות</legend><div class="chips wrapit" id="fService"></div></fieldset>
+      <fieldset><legend>יום</legend><div class="chips days" id="fDay"></div></fieldset>
+      <fieldset><legend>שעה מועדפת</legend><div class="chips times" id="fTime"></div></fieldset>
+      <label for="fName">שם</label>
+      <input id="fName" name="name" autocomplete="name" placeholder="איך קוראים לך?">
+      <p class="sum" id="sum" aria-live="polite"></p>
+      <button class="btn" id="send" type="submit">שליחה בוואטסאפ</button>
+      <p class="note" id="note" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="band visit" id="visit">
+  <div class="wrap">
+    <div>
+      <h2>שעות פתיחה</h2>
+      <ul id="hours"></ul>
+    </div>
+    <div>
+      <h2>איך מגיעים</h2>
+      <p class="addr" id="addr"></p>
+      <div class="ways" id="ways"></div>
+      <h3>לפני שמגיעים</h3>
+      <p>עדיף להגיע עם שיער יבש ובלי ג׳ל. מאחרים? שלחו הודעה, ונגיד אם עדיין מספיקים.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="big" aria-hidden="true">איתי</p>
+  <div class="foot">
+    <p>המספרה של איתי</p>
+    <p><a href="#services">שירותים</a> <a href="#book">קביעת תור</a> <a href="#visit">שעות והגעה</a></p>
+    <p class="sample">המחירים, השעות והטקסטים באתר הם דוגמה, והתמונות הן ממאגר Unsplash, עד שיוחלפו בחומרים של המספרה.</p>
+  </div>
+</footer>
+
+<a class="btn dock" id="dock" href="#book">קביעת תור</a>
+
+<script src="site.js"></script>
+<script type="module">
+  import('./pole.js').then(m => m.mount(document.getElementById('stage'), document.getElementById('story')))
+    .catch(e => console.warn(e)); // בלי WebGL נשארת התמונה הקבועה
+</script>
+</body>
+</html>
