@@ -2,6 +2,8 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>המספרה של איתי</title>
 <meta name="claude:search" content="A phone-first Hebrew website for a barbershop, with a large 3D chrome and glass barber pole that moves as you scroll over red, white and blue screens. Visitors swipe black and white close-up photos, read the services and prices, then pick a service, day and hour to prepare a booking message for WhatsApp. Also a barber shop landing page, hair salon site, appointment booking page.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -131,9 +133,6 @@
 <a class="btn dock" id="dock" href="#book">קביעת תור</a>
 
 <script src="site.js"></script>
-<script type="module">
-  import('./pole.js').then(m => m.mount(document.getElementById('stage'), document.getElementById('story')))
-    .catch(e => console.warn(e)); // בלי WebGL נשארת התמונה הקבועה
-</script>
+<script type="module" src="main.js"></script>
 </body>
 </html>
