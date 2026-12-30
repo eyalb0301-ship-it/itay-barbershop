@@ -76,6 +76,7 @@ const SHOP = {
     const note = $('note'), name = $('fName').value.trim();
     if (!pick.time) { note.textContent = 'צריך לבחור שעה.'; $('fTime').querySelector('button')?.focus(); return; }
     if (!name) { note.textContent = 'צריך למלא שם.'; $('fName').focus(); return; }
+    if (!$('fAgree').checked) { note.textContent = 'צריך לאשר את מדיניות הפרטיות ותנאי השימוש.'; $('fAgree').focus(); return; }
     const d = draw(), s = service();
     const msg = `היי, כאן ${name}. אשמח לקבוע תור: ${s.name}, יום ${DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1} בשעה ${pick.time}.`;
     if (SHOP.whatsapp) {

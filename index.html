@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>המספרה של איתי</title>
 <meta name="claude:search" content="A phone-first Hebrew website for a barbershop, with a large 3D chrome and glass barber pole that moves as you scroll over red, white and blue screens. Visitors swipe black and white close-up photos, read the services and prices, then pick a service, day and hour to prepare a booking message for WhatsApp. Also a barber shop landing page, hair salon site, appointment booking page.">
@@ -18,9 +18,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="theme-color" content="#c60f27">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Noto+Sans+Hebrew:wdth,wght@62.5..100,100..900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -81,7 +78,7 @@
   <div class="strip" tabindex="0" role="region" aria-label="תמונות, אפשר לגלול הצידה">
     <figure><img src="photos/clipper.webp" alt="מכונת תספורת עוברת לאורך העורף" width="900" height="1125" loading="lazy"><figcaption>מכונה</figcaption></figure>
     <figure><img src="photos/scissors.webp" alt="מספריים חותכים את החלק העליון של השיער" width="900" height="1125" loading="lazy"><figcaption>מספריים</figcaption></figure>
-    <figure><img src="photos/brush.webp" alt="מברשת מורחת קצף גילוח על הצוואר" width="900" height="1125" loading="lazy"><figcaption>קצף</figcaption></figure>
+    <figure><img src="photos/brush.webp" alt="יד מחזיקה מברשת עם קצף גילוח מעל מגבת" width="900" height="1125" loading="lazy"><figcaption>קצף</figcaption></figure>
     <figure><img src="photos/chair.webp" alt="כיסא ספרים מעור וכרום" width="900" height="1125" loading="lazy"><figcaption>כיסא</figcaption></figure>
   </div>
 </section>
@@ -97,7 +94,8 @@
       <fieldset><legend>יום</legend><div class="chips days" id="fDay"></div></fieldset>
       <fieldset><legend>שעה מועדפת</legend><div class="chips times" id="fTime"></div></fieldset>
       <label for="fName">שם</label>
-      <input id="fName" name="name" required aria-describedby="note" autocomplete="name" placeholder="איך קוראים לך?">
+      <input id="fName" name="name" required maxlength="60" aria-describedby="note" autocomplete="name" placeholder="איך קוראים לך?">
+      <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank" rel="noopener">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
       <p class="sum" id="sum" aria-live="polite"></p>
       <button class="btn" id="send" type="submit">שליחה בוואטסאפ</button>
       <p class="note" id="note" role="status"></p>
@@ -127,7 +125,8 @@
   <div class="foot">
     <p>המספרה של איתי</p>
     <p><a href="#services">שירותים</a> <a href="#book">קביעת תור</a> <a href="#visit">שעות והגעה</a></p>
-    <p class="sample">המחירים, השעות והטקסטים באתר הם דוגמה, והתמונות הן ממאגר Unsplash, עד שיוחלפו בחומרים של המספרה.</p>
+    <p><a href="accessibility.html">הצהרת נגישות</a> <a href="privacy.html">מדיניות פרטיות</a> <a href="terms.html">תנאי שימוש</a></p>
+    <p class="sample">האתר בגרסת הדגמה. המחירים, השעות והטקסטים באתר הם דוגמה, והתמונות הן ממאגר Unsplash, עד שיוחלפו בחומרים של המספרה.</p>
   </div>
 </footer>
 
