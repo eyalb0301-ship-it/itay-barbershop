@@ -70,3 +70,13 @@ test('טעויות הקלדה נעצרות', () => {
   const c = structuredClone(cfg); c.contact.whatsapp = { value: '050-123', approved: true }; c.mode = 'x';
   assert.equal(mistakes(c).length, 2);
 });
+
+import { openState } from '../src/booking.js';
+test('פתוח או סגור עכשיו, לפי השעות שהוגדרו', () => {
+  const c = { hours: { week: [[10, 20], [10, 20], [10, 20], [10, 20], [10, 20], [9, 14], null], closedDates: ['2027-01-17'] } };
+  const at = (key, h, m = 0) => openState(c, { key, minutes: h * 60 + m });
+  assert.deepEqual(at('2027-01-14', 10), { open: true, text: 'פתוח עכשיו, עד 20:00' });
+  assert.deepEqual(at('2027-01-14', 9, 59), { open: false, text: 'סגור עכשיו. נפתח היום ב־10:00' });
+  assert.equal(at('2027-01-14', 20).text, 'סגור עכשיו. נפתח מחר ב־09:00');
+  assert.equal(at('2027-01-15', 14).text, 'סגור עכשיו. נפתח ביום שני ב־10:00'); // שבת סגור, וראשון חופש
+});

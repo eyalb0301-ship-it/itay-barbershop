@@ -6,11 +6,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#c60f27">
+<meta name="theme-color" content="#0e0e0e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/karantina-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/noto-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=d49b873c">
+<link rel="stylesheet" href="style.css?v=4eed6598">
 <title>המספרה של איתי | תספורות גברים, זקן וקביעת תור</title>
 <meta name="description" content="המספרה של איתי: תספורות גברים, עיצוב זקן וגילוח בסכין. בוחרים שירות, יום ושעה ושולחים בקשה לתור מהטלפון.">
 <link rel="canonical" href="https://eyalb0301-ship-it.github.io/itay-barbershop/">
@@ -54,106 +54,116 @@
 </dialog>
 <main>
 <div id="story">
-  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt="" width="390" height="780" fetchpriority="high"></picture></div></div>
-  <section class="hero" id="top">
+  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt="" width="253" height="760"></picture></div></div>
+  <section class="hero dark" id="top">
+    <picture class="scene"><source media="(min-width:760px)" srcset="photos/hero-wide.webp"><img src="photos/hero.webp" alt="" width="1000" height="1500" fetchpriority="high"></picture>
     <button type="button" class="pause" id="pause" aria-pressed="false">עצירת התנועה</button>
     <h1><span>המספרה של</span> <b>איתי</b></h1>
     <div class="say">
       <p>תספורות, זקן וגילוח בסכין.</p>
-      <a class="btn" href="#book" id="heroBtn">קביעת תור</a>
+      <div class="acts">
+        <a class="btn" href="#book" id="heroBtn">קביעת תור</a>
+        <a class="btn line" href="#services">לשירותים ומחירים</a>
+      </div>
+       <span class="tag">התמונה להמחשה</span>
     </div>
+    <span class="cue" aria-hidden="true"></span>
   </section>
-  <section class="step white">
-    <div class="say">
-      <h2>קודם מדברים</h2>
-      <p>איך השיער מסתדר בבוקר, מה עבד בתספורת הקודמת ומה פחות. אפשר להביא תמונה.</p>
-    </div>
-  </section>
-  <section class="step blue">
-    <div class="say">
-      <h2>אחר כך חותכים</h2>
-      <p>מכונה לצדדים, מספריים למעלה, ומעבר נקי ביניהם. עוצרים באמצע ומראים במראה.</p>
-    </div>
-  </section>
-  <section class="step red">
-    <div class="say">
-      <h2>ומסיימים בסכין</h2>
-      <p>קו נקי בעורף ובפאות, מגבת חמה, והסבר קצר איך לסדר את זה לבד בבית.</p>
-    </div>
+  <section class="process dark" aria-label="איך זה עובד">
+    <ol>
+      <li class="rise"><span class="num" aria-hidden="true">01</span>
+        <h2>קודם מדברים</h2>
+        <p>איך השיער מסתדר בבוקר, מה עבד בתספורת הקודמת ומה פחות. אפשר להביא תמונה.</p></li>
+      <li class="rise"><span class="num" aria-hidden="true">02</span>
+        <h2>אחר כך חותכים</h2>
+        <p>מכונה לצדדים, מספריים למעלה, ומעבר נקי ביניהם. עוצרים באמצע ומראים במראה.</p></li>
+      <li class="rise"><span class="num" aria-hidden="true">03</span>
+        <h2>ומסיימים בסכין</h2>
+        <p>קו נקי בעורף ובפאות, מגבת חמה, והסבר קצר איך לסדר את זה לבד בבית.</p></li>
+    </ol>
   </section>
 </div>
 <section class="band services" id="services">
   <h2>מה עושים היום?</h2>
-  <p class="lead">שירותים ומחירים. נוגעים בפס כדי לבחור. <span class="tag">המחירים והתמונות לדוגמה</span></p>
+  <p class="lead">שירותים ומחירים. נוגעים בשירות, וממשיכים ישר לבחירת יום ושעה. <span class="tag">המחירים והתמונות לדוגמה</span></p>
   <ul class="stripes" id="menu">
     <li>
-      <button type="button" data-g="service" data-v="cut" aria-pressed="true"><b>תספורת</b><i>90 ₪</i></button>
+      <button type="button" data-g="service" data-v="cut" aria-pressed="true"><span><b>תספורת</b> <small>צדדים, למעלה, עורף. הכול. כ־40 דקות</small></span> <i>90 ₪</i></button>
       <div class="more"><div class="inside">
         <span class="shot"><img src="photos/styles/fade.webp" srcset="photos/styles/fade-480.webp 480w, photos/styles/fade.webp 900w" sizes="(min-width:760px) 36vw, 46vw" width="900" height="1125" alt="" decoding="async" loading="lazy"></span>
-        <div><p>צדדים, למעלה, עורף. הכול.</p><p class="min">כ־40 דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+        <a class="btn" href="#book">לקביעת תור</a>
       </div></div>
     </li>
     <li>
-      <button type="button" data-g="service" data-v="both" aria-pressed="false"><b>תספורת וזקן</b><i>130 ₪</i></button>
+      <button type="button" data-g="service" data-v="both" aria-pressed="false"><span><b>תספורת וזקן</b> <small>שדרוג מלא, מהפוני ועד הסנטר. כ־60 דקות</small></span> <i>130 ₪</i></button>
       <div class="more"><div class="inside">
         <span class="shot"><img src="photos/styles/taper.webp" srcset="photos/styles/taper-480.webp 480w, photos/styles/taper.webp 900w" sizes="(min-width:760px) 36vw, 46vw" width="900" height="1125" alt="" decoding="async" loading="lazy"></span>
-        <div><p>שדרוג מלא, מהפוני ועד הסנטר.</p><p class="min">כ־60 דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+        <a class="btn" href="#book">לקביעת תור</a>
       </div></div>
     </li>
     <li>
-      <button type="button" data-g="service" data-v="beard" aria-pressed="false"><b>עיצוב זקן</b><i>60 ₪</i></button>
+      <button type="button" data-g="service" data-v="beard" aria-pressed="false"><span><b>עיצוב זקן</b> <small>קו ישר, צורה ברורה. כ־25 דקות</small></span> <i>60 ₪</i></button>
       <div class="more"><div class="inside">
         <span class="shot"><img src="photos/styles/beard.webp" srcset="photos/styles/beard-480.webp 480w, photos/styles/beard.webp 900w" sizes="(min-width:760px) 36vw, 46vw" width="900" height="1125" alt="" decoding="async" loading="lazy"></span>
-        <div><p>קו ישר, צורה ברורה.</p><p class="min">כ־25 דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+        <a class="btn" href="#book">לקביעת תור</a>
       </div></div>
     </li>
     <li>
-      <button type="button" data-g="service" data-v="shave" aria-pressed="false"><b>גילוח בסכין ומגבת חמה</b><i>80 ₪</i></button>
+      <button type="button" data-g="service" data-v="shave" aria-pressed="false"><span><b>גילוח בסכין ומגבת חמה</b> <small>קצף, סכין ומגבת. לא ממהרים. כ־35 דקות</small></span> <i>80 ₪</i></button>
       <div class="more"><div class="inside">
         <span class="shot"><img src="photos/brush.webp" srcset="photos/brush-480.webp 480w, photos/brush.webp 900w" sizes="(min-width:760px) 36vw, 46vw" width="900" height="1125" alt="" decoding="async" loading="lazy"></span>
-        <div><p>קצף, סכין ומגבת. לא ממהרים.</p><p class="min">כ־35 דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+        <a class="btn" href="#book">לקביעת תור</a>
       </div></div>
     </li>
     <li>
-      <button type="button" data-g="service" data-v="kid" aria-pressed="false"><b>תספורת ילדים עד גיל 12</b><i>70 ₪</i></button>
+      <button type="button" data-g="service" data-v="kid" aria-pressed="false"><span><b>תספורת ילדים עד גיל 12</b> <small>גם למי שלא יושב בשקט. כ־30 דקות</small></span> <i>70 ₪</i></button>
       <div class="more"><div class="inside">
         <span class="shot"><img src="photos/chair.webp" srcset="photos/chair-480.webp 480w, photos/chair.webp 900w" sizes="(min-width:760px) 36vw, 46vw" width="900" height="1125" alt="" decoding="async" loading="lazy"></span>
-        <div><p>גם למי שלא יושב בשקט.</p><p class="min">כ־30 דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+        <a class="btn" href="#book">לקביעת תור</a>
       </div></div>
     </li>
     <li>
-      <button type="button" data-g="service" data-v="line" aria-pressed="false"><b>קו ועורף בין תספורות</b><i>40 ₪</i></button>
+      <button type="button" data-g="service" data-v="line" aria-pressed="false"><span><b>קו ועורף בין תספורות</b> <small>ריענון קצר, עד התספורת הבאה. כ־15 דקות</small></span> <i>40 ₪</i></button>
       <div class="more"><div class="inside">
         <span class="shot"><img src="photos/clipper.webp" srcset="photos/clipper-480.webp 480w, photos/clipper.webp 900w" sizes="(min-width:760px) 36vw, 46vw" width="900" height="1125" alt="" decoding="async" loading="lazy"></span>
-        <div><p>ריענון קצר, עד התספורת הבאה.</p><p class="min">כ־15 דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+        <a class="btn" href="#book">לקביעת תור</a>
       </div></div>
     </li>
   </ul>
 </section>
-<section class="band red slant gallery" id="gallery">
-  <h2>איזו תספורת מתאימה לך?</h2>
-  <p class="lead">התמונות להמחשה בלבד, ולא צולמו במספרה.</p>
-  <div class="looks">
-    <div class="lookbox">
-      <button type="button" class="look" id="look" aria-haspopup="dialog" aria-label="פתיחת התמונה בגדול"><span class="frame" id="frame"><img src="photos/styles/fade.webp" srcset="photos/styles/fade-480.webp 480w, photos/styles/fade.webp 900w" sizes="(min-width:760px) 42vw, 90vw" width="900" height="1125" alt="עורף וצד בדירוג קצר, מכונה עובדת בתחתית" decoding="async" loading="lazy"></span></button>
-      <span class="tag">תמונה להמחשה</span>
+<section class="band dark gallery" id="gallery">
+  <div class="wrap">
+    <h2>איזו תספורת מתאימה לך?</h2>
+    <p class="lead">התמונות להמחשה בלבד, ולא צולמו במספרה.</p>
+    <div class="looks">
+      <ul id="lookList">
+      <li><button type="button" data-look="0" aria-pressed="true"><b lang="en" dir="ltr">Fade</b></button></li>
+      <li><button type="button" data-look="1" aria-pressed="false"><b lang="en" dir="ltr">Taper</b></button></li>
+      <li><button type="button" data-look="2" aria-pressed="false"><b lang="en" dir="ltr">Buzz Cut</b></button></li>
+      <li><button type="button" data-look="3" aria-pressed="false"><b lang="en" dir="ltr">Textured Crop</b></button></li>
+      <li><button type="button" data-look="4" aria-pressed="false"><b lang="en" dir="ltr">Slick Back</b></button></li>
+      <li><button type="button" data-look="5" aria-pressed="false"><b lang="en" dir="ltr">Beard Trim</b></button></li>
+      </ul>
+      <div class="lookbox">
+        <button type="button" class="look" id="look" aria-haspopup="dialog" aria-label="פתיחת התמונה בגדול"><span class="frame" id="frame"><img src="photos/styles/fade.webp" srcset="photos/styles/fade-480.webp 480w, photos/styles/fade.webp 900w" sizes="(min-width:760px) 42vw, 90vw" width="900" height="1125" alt="עורף וצד בדירוג קצר, מכונה עובדת בתחתית" decoding="async" loading="lazy"></span></button>
+        <span class="tag">תמונה להמחשה</span>
+      </div>
+      <div class="info" aria-live="polite">
+        <p class="info-text" id="lookText"></p>
+        <dl>
+          <div><dt>למי זה מתאים</dt><dd id="lookFits"></dd></div>
+          <div><dt>תחזוקה</dt><dd><span class="meter" id="lookMeter" aria-hidden="true"><i></i><i></i><i></i></span> <span id="lookCare"></span></dd></div>
+        </dl>
+      </div>
     </div>
-    <ul id="lookList">
-      <li><button type="button" data-look="0" aria-pressed="true"><b lang="en" dir="ltr">Fade</b><span>מעבר הדרגתי מהעור ועד לאורך</span></button></li>
-      <li><button type="button" data-look="1" aria-pressed="false"><b lang="en" dir="ltr">Taper</b><span>דירוג עדין רק בפאות ובעורף</span></button></li>
-      <li><button type="button" data-look="2" aria-pressed="false"><b lang="en" dir="ltr">Buzz Cut</b><span>קצר ואחיד בכל הראש</span></button></li>
-      <li><button type="button" data-look="3" aria-pressed="false"><b lang="en" dir="ltr">Textured Crop</b><span>קצר בצדדים, מרקם למעלה</span></button></li>
-      <li><button type="button" data-look="4" aria-pressed="false"><b lang="en" dir="ltr">Slick Back</b><span>אורך למעלה, מסורק לאחור</span></button></li>
-      <li><button type="button" data-look="5" aria-pressed="false"><b lang="en" dir="ltr">Beard Trim</b><span>קו זקן מסודר שמתחבר לשיער</span></button></li>
-    </ul>
+    <h3>העבודה מקרוב</h3>
   </div>
-  <h3>העבודה מקרוב</h3>
-  <div class="strip" tabindex="0" role="region" aria-label="תמונות, אפשר לגלול הצידה">
-    <figure><img src="photos/clipper.webp" srcset="photos/clipper-480.webp 480w, photos/clipper.webp 900w" sizes="(min-width:760px) 24vw, 78vw" width="900" height="1125" alt="מכונת תספורת עוברת לאורך העורף" decoding="async" loading="lazy"><figcaption>מכונה</figcaption></figure>
-    <figure><img src="photos/scissors.webp" srcset="photos/scissors-480.webp 480w, photos/scissors.webp 900w" sizes="(min-width:760px) 24vw, 78vw" width="900" height="1125" alt="מספריים חותכים את החלק העליון של השיער" decoding="async" loading="lazy"><figcaption>מספריים</figcaption></figure>
-    <figure><img src="photos/brush.webp" srcset="photos/brush-480.webp 480w, photos/brush.webp 900w" sizes="(min-width:760px) 24vw, 78vw" width="900" height="1125" alt="יד מחזיקה מברשת עם קצף גילוח מעל מגבת" decoding="async" loading="lazy"><figcaption>קצף</figcaption></figure>
-    <figure><img src="photos/chair.webp" srcset="photos/chair-480.webp 480w, photos/chair.webp 900w" sizes="(min-width:760px) 24vw, 78vw" width="900" height="1125" alt="כיסא ספרים מעור וכרום" decoding="async" loading="lazy"><figcaption>כיסא</figcaption></figure>
-  </div>
+  <ul class="strip" id="strip">
+    <li class="rise"><button type="button" data-close-up="0" aria-haspopup="dialog"><img src="photos/clipper.webp" srcset="photos/clipper-480.webp 480w, photos/clipper.webp 900w" sizes="(min-width:760px) 24vw, 70vw" width="900" height="1125" alt="מכונת תספורת עוברת לאורך העורף" decoding="async" loading="lazy"><span>מכונה</span></button></li>
+    <li class="rise"><button type="button" data-close-up="1" aria-haspopup="dialog"><img src="photos/scissors.webp" srcset="photos/scissors-480.webp 480w, photos/scissors.webp 900w" sizes="(min-width:760px) 24vw, 70vw" width="900" height="1125" alt="מספריים חותכים את החלק העליון של השיער" decoding="async" loading="lazy"><span>מספריים</span></button></li>
+    <li class="rise"><button type="button" data-close-up="2" aria-haspopup="dialog"><img src="photos/brush.webp" srcset="photos/brush-480.webp 480w, photos/brush.webp 900w" sizes="(min-width:760px) 24vw, 70vw" width="900" height="1125" alt="יד מחזיקה מברשת עם קצף גילוח מעל מגבת" decoding="async" loading="lazy"><span>קצף</span></button></li>
+    <li class="rise"><button type="button" data-close-up="3" aria-haspopup="dialog"><img src="photos/chair.webp" srcset="photos/chair-480.webp 480w, photos/chair.webp 900w" sizes="(min-width:760px) 24vw, 70vw" width="900" height="1125" alt="כיסא ספרים מעור וכרום" decoding="async" loading="lazy"><span>כיסא</span></button></li>
+  </ul>
 </section>
 <section class="band about" id="about">
   <div class="wrap">
@@ -162,45 +172,74 @@
       <h2>מי זה איתי</h2>
       <p class="lead">כאן יופיע סיפור קצר על איתי ועל המספרה, במילים שלו. <span class="tag">טקסט זמני</span></p>
       <dl>
-        <div><dt>המספרה</dt><dd>מתי נפתחה, איפה היא ומה האווירה בה.</dd></div>
-        <div><dt>הסגנון</dt><dd>אילו תספורות איתי הכי אוהב לעשות.</dd></div>
-        <div><dt>הניסיון</dt><dd>כמה שנים במקצוע ואיפה למד. רק פרטים שאיתי מאשר.</dd></div>
-        <div><dt>הגישה</dt><dd>איך נראה ביקור, מהרגע שמתיישבים בכיסא.</dd></div>
+        <div class="rise"><dt>המספרה</dt><dd>מתי נפתחה, איפה היא ומה האווירה בה.</dd></div>
+        <div class="rise"><dt>הסגנון</dt><dd>אילו תספורות איתי הכי אוהב לעשות.</dd></div>
+        <div class="rise"><dt>הניסיון</dt><dd>כמה שנים במקצוע ואיפה למד. רק פרטים שאיתי מאשר.</dd></div>
+        <div class="rise"><dt>הגישה</dt><dd>איך נראה ביקור, מהרגע שמתיישבים בכיסא.</dd></div>
       </dl>
     </div>
   </div>
 </section>
-<section class="band blue slant book" id="book">
+<section class="band dark book" id="book">
   <div class="wrap">
     <h2>קביעת תור</h2>
     <p class="lead">בוחרים, משאירים שם וטלפון ושולחים בקשה. התור נקבע רק אחרי שהמספרה מאשרת.</p>
     <noscript><p class="lead">כדי לבחור תור באתר צריך להפעיל JavaScript בדפדפן.</p></noscript>
-    <form id="form" novalidate>
-      <div class="picks">
-        <fieldset id="fService" tabindex="-1"><legend>מה עושים?</legend><div class="chips">
-<button type="button" data-g="service" data-v="cut" aria-pressed="false">תספורת</button>
-<button type="button" data-g="service" data-v="both" aria-pressed="false">תספורת וזקן</button>
-<button type="button" data-g="service" data-v="beard" aria-pressed="false">עיצוב זקן</button>
-<button type="button" data-g="service" data-v="shave" aria-pressed="false">גילוח בסכין ומגבת חמה</button>
-<button type="button" data-g="service" data-v="kid" aria-pressed="false">תספורת ילדים עד גיל 12</button>
-<button type="button" data-g="service" data-v="line" aria-pressed="false">קו ועורף בין תספורות</button>
-        </div></fieldset>
-        <fieldset><legend>באיזה יום?</legend><div class="days" id="fDay" tabindex="-1"></div></fieldset>
-        <fieldset aria-describedby="timeNote"><legend>באיזו שעה?</legend>
-          <div class="times" id="fTime" tabindex="-1"></div>
-          <p class="hint" id="timeNote">אלה שעות הפתיחה <span class="tag">לדוגמה</span>. עדיין אין חיבור ליומן, ולכן האתר לא יודע אילו שעות תפוסות.</p>
+    <div class="desk">
+      <form id="form" novalidate>
+        <ol class="steps" id="steps" aria-label="שלבי קביעת התור">
+          <li><button type="button" data-go="1"><span>1</span> שירות</button></li>
+          <li><button type="button" data-go="2"><span>2</span> יום ושעה</button></li>
+          <li><button type="button" data-go="3"><span>3</span> פרטים</button></li>
+        </ol>
+        <fieldset data-panel="1"><legend tabindex="-1" id="fService">מה עושים?</legend>
+          <div class="cards">
+<button type="button" data-g="service" data-v="cut" aria-pressed="false"><b>תספורת</b> <span>כ־40 דקות</span> <i>90 ₪</i></button>
+<button type="button" data-g="service" data-v="both" aria-pressed="false"><b>תספורת וזקן</b> <span>כ־60 דקות</span> <i>130 ₪</i></button>
+<button type="button" data-g="service" data-v="beard" aria-pressed="false"><b>עיצוב זקן</b> <span>כ־25 דקות</span> <i>60 ₪</i></button>
+<button type="button" data-g="service" data-v="shave" aria-pressed="false"><b>גילוח בסכין ומגבת חמה</b> <span>כ־35 דקות</span> <i>80 ₪</i></button>
+<button type="button" data-g="service" data-v="kid" aria-pressed="false"><b>תספורת ילדים עד גיל 12</b> <span>כ־30 דקות</span> <i>70 ₪</i></button>
+<button type="button" data-g="service" data-v="line" aria-pressed="false"><b>קו ועורף בין תספורות</b> <span>כ־15 דקות</span> <i>40 ₪</i></button>
+          </div>
         </fieldset>
-        <fieldset><legend>מי מגיע?</legend>
+        <div data-panel="2" hidden>
+          <fieldset><legend tabindex="-1" id="fDayTitle">באיזה יום?</legend>
+            <button type="button" class="quick" id="soonest">הכי מוקדם שאפשר</button>
+            <div class="days" id="fDay" tabindex="-1"></div></fieldset>
+          <fieldset aria-describedby="timeNote"><legend>באיזו שעה?</legend>
+            <div class="times" id="fTime" tabindex="-1"></div>
+            <p class="hint" id="timeNote">אלה שעות הפתיחה <span class="tag">לדוגמה</span>. עדיין אין חיבור ליומן, ולכן האתר לא יודע אילו שעות תפוסות.</p>
+          </fieldset>
+        </div>
+        <fieldset data-panel="3" hidden><legend tabindex="-1" id="fWho">מי מגיע?</legend>
           <div class="pair">
             <div><label for="fName">שם</label>
-            <input id="fName" name="name" required maxlength="60" aria-describedby="note" autocomplete="name"></div>
+            <input id="fName" name="name" required maxlength="60" aria-describedby="fNameErr" autocomplete="name">
+            <p class="err" id="fNameErr"></p></div>
             <div><label for="fPhone">טלפון נייד</label>
-            <input id="fPhone" name="tel" type="tel" inputmode="tel" required maxlength="20" aria-describedby="note" autocomplete="tel" dir="ltr" placeholder="05X-XXX-XXXX"></div>
+            <input id="fPhone" name="tel" type="tel" inputmode="tel" required maxlength="20" aria-describedby="fPhoneErr" autocomplete="tel" dir="ltr" placeholder="05X-XXX-XXXX">
+            <p class="err" id="fPhoneErr"></p></div>
           </div>
           <p class="hint">השם והטלפון משמשים רק להכנת הבקשה לתור, והאתר לא שומר אותם.</p>
+          <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
         </fieldset>
-      </div>
-      <div class="ticket">
+        <p class="note" id="note" role="alert"></p>
+        <div class="acts" id="acts">
+          <button class="btn" id="next" type="button">המשך</button>
+          <button class="btn" id="send" type="submit" hidden>קביעת תור לדוגמה</button>
+          <button class="btn line" id="back" type="button" hidden>חזרה</button>
+        </div>
+        <div class="done" id="done" tabindex="-1" hidden>
+          <h3 id="doneTitle"></h3>
+          <p id="doneText"></p>
+          <pre id="doneMsg"></pre>
+          <div class="acts">
+            <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
+            <button class="btn line" id="again" type="button">תור נוסף</button>
+          </div>
+        </div>
+      </form>
+      <aside class="ticket" aria-label="סיכום הבקשה">
         <div aria-live="polite">
           <p class="state" id="state"></p>
           <p class="what" id="tWhat"></p>
@@ -208,27 +247,19 @@
           <p class="when" id="tWhen"></p>
           <p class="cost"><span id="tMin"></span> <span><b id="tPrice"></b> <span class="tag">לדוגמה</span></span></p>
         </div>
-        <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
-        <button class="btn" id="send" type="submit">קביעת תור לדוגמה</button>
-        <p class="note" id="note" role="alert"></p>
-        <div class="done" id="done" tabindex="-1" hidden>
-          <h3 id="doneTitle"></h3>
-          <p id="doneText"></p>
-          <pre id="doneMsg"></pre>
-          <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
-        </div>
-      </div>
-    </form>
+        <p class="fine">זו בקשה. התור נקבע סופית רק אחרי שהמספרה מאשרת.</p>
+      </aside>
+    </div>
   </div>
 </section>
 <section class="band reviews" id="reviews">
   <div class="wrap">
     <h2>מה הלקוחות אומרים</h2>
     <p class="lead">עדיין אין כאן ביקורות. האזור ייפתח כשיגיעו ביקורות אמיתיות של לקוחות.</p>
-    <ul class="quotes blank" aria-hidden="true"><li><span class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg></span><i></i><i></i><i></i></li><li><span class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg></span><i></i><i></i><i></i></li><li><span class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg></span><i></i><i></i><i></i></li></ul>
+    <ul class="quotes blank" aria-hidden="true"><li><span class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg></span><i></i><i></i><i></i><p>מקום לביקורת אמיתית</p></li><li><span class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg></span><i></i><i></i><i></i><p>מקום לביקורת אמיתית</p></li><li><span class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg></span><i></i><i></i><i></i><p>מקום לביקורת אמיתית</p></li></ul>
   </div>
 </section>
-<section class="band ink faq" id="faq">
+<section class="band sand faq" id="faq">
   <div class="wrap">
     <h2>שאלות נפוצות</h2>
     <div>
@@ -245,6 +276,7 @@
   <div class="wrap">
     <div>
       <h2>שעות פתיחה</h2>
+      <p class="open-now" id="openNow" hidden></p>
       <p class="lead"><span class="tag">השעות לדוגמה</span></p>
       <ul id="hours">
         <li data-dow="0"><span>ראשון</span><span><span dir="ltr">10:00 – 20:00</span></span></li>
@@ -270,24 +302,26 @@
   </div>
 </section>
 </main>
-<footer class="slant">
+<footer class="dark">
   <p class="big" aria-hidden="true">איתי</p>
   <div class="foot">
     <p>המספרה של איתי</p>
     <p><a href="#services">שירותים</a> <a href="#gallery">תספורות</a> <a href="#book">קביעת תור</a> <a href="#visit">שעות וקשר</a></p>
-    <p><a href="accessibility.html">הצהרת נגישות</a> <a href="privacy.html">מדיניות פרטיות</a> <a href="terms.html">תנאי שימוש</a></p>
+    <p class="law"><a href="accessibility.html">הצהרת נגישות</a> <a href="privacy.html">מדיניות פרטיות</a> <a href="terms.html">תנאי שימוש</a></p>
     <p class="sample">האתר בגרסת הדגמה. המחירים, השעות והטקסטים הם דוגמה, והתמונות הן ממאגר Unsplash, עד שיוחלפו בחומרים של המספרה.</p>
   </div>
 </footer>
 <a class="btn dock" id="dock" href="#book">קביעת תור</a>
 <dialog class="light" id="light" aria-label="תמונה בגדול">
-  <figure><img id="lightImg" alt="" width="900" height="1125"><figcaption><b id="lightName" lang="en" dir="ltr"></b> <span id="lightText"></span> <span class="tag">תמונה להמחשה</span></figcaption></figure>
+  <figure><img id="lightImg" alt="" width="900" height="1125">
+    <figcaption><b id="lightName"></b> <span id="lightText"></span> <span class="tag">תמונה להמחשה</span></figcaption></figure>
   <div class="tools">
     <button type="button" data-step="-1">הקודמת</button>
+    <p id="lightCount" aria-live="polite"></p>
     <button type="button" data-step="1">הבאה</button>
     <button type="button" data-close>סגירה</button>
   </div>
 </dialog>
-<script type="module" src="app.js?v=3b63157b"></script>
+<script type="module" src="app.js?v=d57e1f83"></script>
 </body>
 </html>

@@ -40,6 +40,17 @@ export function openTimes(cfg, key, service, now = israelNow()) {
 
 export const minutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
 
+// האם המספרה פתוחה עכשיו, ומתי זה משתנה
+export function openState(cfg, now = israelNow()) {
+  const hours = key => (cfg.hours.closedDates.includes(key) ? null : cfg.hours.week[dayInfo(key).dow]);
+  const h = hours(now.key);
+  if (h && now.minutes >= h[0] * 60 && now.minutes < h[1] * 60) return { open: true, text: `פתוח עכשיו, עד ${time(h[1] * 60)}` };
+  if (h && now.minutes < h[0] * 60) return { open: false, text: `סגור עכשיו. נפתח היום ב־${time(h[0] * 60)}` };
+  const days = upcomingDays({ booking: { daysAhead: 15 } }, now), i = days.findIndex((d, n) => n && hours(d.key));
+  if (i < 0) return { open: false, text: 'סגור עכשיו' };
+  return { open: false, text: `סגור עכשיו. נפתח ${i === 1 ? 'מחר' : `ביום ${days[i].name}`} ב־${time(hours(days[i].key)[0] * 60)}` };
+}
+
 // busy: רשימת טווחים תפוסים בדקות, [[660, 700]]. תור חופף גם אם הוא מתחיל באמצע תור אחר.
 export const isBusy = (busy, start, length) => busy.some(([from, to]) => start < to && start + length > from);
 
@@ -68,12 +79,17 @@ export function check(cfg, r, now = israelNow()) {
 export function message(cfg, r) {
   const s = cfg.services.items.find(x => x.id === r.service), d = dayInfo(r.day);
   return [
-    'היי, אשמח לבקש תור.',
+    `*בקשה לתור, ${cfg.name}*`,
+    '',
     `שירות: ${s.name}`,
-    `מועד: יום ${d.name} ${d.short} בשעה ${r.time}`,
+    `מחיר משוער: ${s.price} ₪, כ־${s.min} דקות`,
+    `תאריך: יום ${d.name}, ${d.short}`,
+    `שעה: ${r.time}`,
+    '',
     `שם: ${cleanName(r.name)}`,
     `טלפון: ${mobile(r.phone)}`,
-    'אשמח לאישור.',
+    '',
+    'אשמח לאישור התור.',
   ].join('\n');
 }
 

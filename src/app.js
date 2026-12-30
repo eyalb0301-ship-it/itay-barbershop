@@ -1,9 +1,9 @@
 import cfg from '../config.js';
-import { check, dayInfo, isBusy, israelNow, message, minutes, notice, openTimes, upcomingDays } from './booking.js';
+import { DAYS, check, dayInfo, isBusy, israelNow, message, minutes, mobile, openState, openTimes, upcomingDays } from './booking.js';
 import { connect } from './booking-api.js';
 
 const $ = id => document.getElementById(id);
-const root = document.documentElement;
+const root = document.documentElement, head = document.querySelector('header');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = () => reduced.matches || root.classList.contains('calm');
 
@@ -12,7 +12,8 @@ const api = connect(cfg.booking.api);
 const whatsapp = cfg.contact.whatsapp.approved ? cfg.contact.whatsapp.value : '';
 const pick = { service: cfg.services.items[0].id, day: '', time: '' };
 let busy = {};           // טווחים תפוסים לפי יום, מהיומן. בהדגמה: רק מה שנבחר על המסך הזה
-let sending = false, done = false, lastSent = '';
+let step = 1;
+let sending = false, done = false, lastSent = '', doneAt = 0;
 
 const service = () => cfg.services.items.find(s => s.id === pick.service);
 const taken = (day, t) => isBusy(busy[day] || [], minutes(t), service().min);
@@ -55,8 +56,9 @@ function draw() {
   }) : ['אין שעות פנויות בימים הקרובים.']));
   $('fDay').scrollLeft = scroll;
   if (focused) $('form').querySelector(`#fDay [data-v="${focused}"], #fTime [data-v="${focused}"]`)?.focus({ preventScroll: true });
+  marks();
   document.querySelectorAll('[data-g=service]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pick.service));
-  if (!done) ticket('התור שלך', pick);
+  if (!done) ticket('סיכום הבקשה', pick);
 }
 
 function ticket(state, r) {
@@ -83,40 +85,78 @@ async function refresh() {
 
 function changed() {
   done = false;
-  $('done').parentElement.classList.remove('over');
+  $('form').classList.remove('over');
   $('note').textContent = '';
   $('done').hidden = true;
 }
+
+// ───── שלושת השלבים ─────
+const TITLE = { 1: 'fService', 2: 'fDayTitle', 3: 'fWho' };
+const reach = () => (pick.day && pick.time ? 3 : 2); // השלב הרחוק ביותר שאפשר לפתוח
+
+function go(n, focus = true) {
+  const moved = n !== step;
+  step = n;
+  for (const p of document.querySelectorAll('[data-panel]')) p.hidden = +p.dataset.panel !== n;
+  $('next').hidden = n === 3; $('send').hidden = n !== 3; $('back').hidden = n === 1;
+  marks();
+  if (moved && !calm()) document.querySelector(`[data-panel="${n}"]`).animate({ opacity: [0, 1], transform: ['translateY(14px)', 'none'] }, { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (!focus) return;
+  $(TITLE[n]).focus({ preventScroll: true });
+  if ($('form').getBoundingClientRect().top < head.getBoundingClientRect().bottom) $('form').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
+}
+function marks() {
+  for (const b of $('steps').querySelectorAll('button')) {
+    const n = +b.dataset.go;
+    b.disabled = n > reach();
+    b.classList.toggle('past', n < step);
+    if (n === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  }
+}
+$('steps').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !sending) { $('note').textContent = ''; go(+b.dataset.go); } });
+$('back').addEventListener('click', () => { if (!sending) { $('note').textContent = ''; go(step - 1); } });
+$('next').addEventListener('click', () => {
+  if (step === 2 && !pick.time) { $('note').textContent = pick.day ? 'צריך לבחור שעה.' : 'צריך לבחור יום ושעה.'; $('fTime').focus(); return; }
+  $('note').textContent = '';
+  go(step + 1);
+});
+$('again').addEventListener('click', () => {
+  if (performance.now() - doneAt < 700) return; // הלחיצה השנייה של לחיצה כפולה על השליחה
+  changed(); $('fAgree').checked = false; draw(); go(1); });
+$('soonest').addEventListener('click', () => {
+  if (sending) return;
+  const d = upcomingDays(cfg).map(x => ({ key: x.key, t: openTimes(cfg, x.key, service()).find(t => !taken(x.key, t)) })).find(x => x.t);
+  if (!d) return;
+  changed(); pick.day = d.key; pick.time = d.t; draw();
+  $('fTime').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+});
 function choose(e) {
   const b = e.target.closest('[data-g]');
   if (!b || sending) return;
   changed();
-  if (b.closest('#menu')) hold(b);
   pick[b.dataset.g] = b.dataset.v;
   draw();
+  if (b.closest('#menu')) { go(2, false); $('form').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }
 }
 $('menu').addEventListener('click', choose);
 $('form').addEventListener('click', choose);
-$('form').addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); if (done) { changed(); draw(); } $('note').textContent = ''; });
-
-// פס שנסגר למעלה לא מזיז את הפס שנגעו בו מתחת לאצבע
-function hold(b) {
-  const top = b.getBoundingClientRect().top, until = performance.now() + 520;
-  let on = true;
-  const free = () => { on = false; };
-  addEventListener('wheel', free, { once: true, passive: true });
-  addEventListener('touchstart', free, { once: true, passive: true });
-  (function keep() {
-    if (!on) return;
-    scrollBy({ top: b.getBoundingClientRect().top - top, behavior: 'instant' });
-    if (performance.now() < until) requestAnimationFrame(keep);
-  })();
+$('form').addEventListener('input', e => { fault(e.target, ''); $('note').textContent = ''; });
+// בדיקה ידידותית כשיוצאים מהשדה, וסידור המספר לצורה מוכרת
+$('fPhone').addEventListener('blur', () => {
+  const v = $('fPhone').value, n = mobile(v);
+  if (n) $('fPhone').value = `${n.slice(0, 3)}-${n.slice(3, 6)}-${n.slice(6)}`;
+  else if (v.trim()) fault($('fPhone'), 'המספר לא נראה תקין. נייד ישראלי הוא 10 ספרות, ומתחיל ב־05.');
+});
+function fault(input, text) {
+  if (text) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  const err = $(`${input.id}Err`);
+  if (err) err.textContent = text;
 }
 
 const FIELD = { service: 'fService', day: 'fDay', time: 'fTime', name: 'fName', phone: 'fPhone', agree: 'fAgree' };
 
 function finish(r, state, title, text, lines, link) {
-  done = true;
+  done = true; doneAt = performance.now();
   pick.time = '';
   draw();
   ticket(state, r);
@@ -126,7 +166,7 @@ function finish(r, state, title, text, lines, link) {
   $('doneMsg').hidden = !lines;
   $('doneLink').hidden = !link;
   if (link) $('doneLink').href = link;
-  $('done').parentElement.classList.add('over');
+  $('form').classList.add('over');
   $('done').hidden = false;
   $('done').focus({ preventScroll: true });
   $('done').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
@@ -145,12 +185,13 @@ $('form').addEventListener('submit', async e => {
   if (done) { $('done').focus(); return; } // לחיצה כפולה, או תור שכבר נקבע
   const r = { ...pick, name: $('fName').value, phone: $('fPhone').value, agree: $('fAgree').checked };
   const problem = check(cfg, r);
-  document.querySelectorAll('#form [aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+  for (const x of ['fName', 'fPhone', 'fAgree']) fault($(x), '');
   if (problem) {
     if (problem.field === 'day' || problem.field === 'time') draw();
-    const field = $(FIELD[problem.field]);
-    $('note').textContent = problem.text;
-    if (field.matches('input')) field.setAttribute('aria-invalid', 'true');
+    const field = $(FIELD[problem.field]), at = { service: 1, day: 2, time: 2 }[problem.field];
+    if (at) go(at);
+    if (field.matches('input')) fault(field, problem.text);
+    if (!$(`${field.id}Err`)) $('note').textContent = problem.text;
     field.focus();
     return;
   }
@@ -164,7 +205,7 @@ $('form').addEventListener('submit', async e => {
       const { status } = await api.create({ ...r, requestId: await requestId(msg) });
       if (REFUSED[status]) {
         sending = false;
-        if (status === 'taken') { block(r); draw(); refresh(); $('fTime').focus(); }
+        if (status === 'taken') { block(r); draw(); refresh(); go(2); $('fTime').focus(); }
         $('note').textContent = REFUSED[status];
         return;
       }
@@ -177,8 +218,7 @@ $('form').addEventListener('submit', async e => {
       lastSent = msg;
     } else {
       block(r);
-      const n = notice(cfg, r);
-      finish(r, 'הדגמה, לא נשמר', 'כך זה יעבוד', `השעה סומנה עכשיו כתפוסה, אבל רק על המסך שלך ועד שמרעננים. שום דבר לא נשמר ולא נשלח. זו ההודעה ש${cfg.owner} יקבל:`, [n.title, ...n.lines].join('\n'), '');
+      finish(r, 'הדגמה, לא נשמר', 'כך זה יעבוד', 'זו ההודעה שתגיע למספרה, והתור ייקבע סופית רק כשהיא תאשר. כרגע זו הדגמה: שום דבר לא נשמר ולא נשלח, והשעה סומנה כתפוסה רק על המסך שלך.', msg, '');
     }
     $('note').textContent = '';
   } catch {
@@ -201,70 +241,110 @@ for (const d of document.querySelectorAll('dialog')) {
 }
 $('menuOpen').addEventListener('click', () => $('panel').showModal());
 
-// ───── גלריה ─────
+// ───── לוקבוק ─────
 const looks = cfg.gallery.items;
 let look = 0;
 const src = (p, small) => `photos/${p}${small ? '-480' : ''}.webp`;
 
+function details() {
+  const g = looks[look];
+  $('lookText').textContent = g.text; $('lookFits').textContent = g.fits; $('lookCare').textContent = g.careText;
+  [...$('lookMeter').children].forEach((x, n) => x.classList.toggle('on', n < g.care));
+}
 function show(i) {
   i = (i + looks.length) % looks.length;
-  if (i !== look) {
-    const from = $('frame').lastElementChild, to = from.cloneNode();
-    to.srcset = `${src(looks[i].photo, true)} 480w, ${src(looks[i].photo)} 900w`;
-    to.src = src(looks[i].photo); to.alt = looks[i].alt; to.loading = 'eager';
-    look = i;
-    // התמונה החדשה נכנסת באלכסון, כמו פס בעמוד הספרים, ורק אחרי שנטענה
-    to.decode().catch(() => {}).then(() => {
-      if (look !== i) return;
-      $('frame').append(to);
-      const clear = () => { while ($('frame').children.length > 1 && $('frame').lastElementChild === to) $('frame').firstElementChild.remove(); };
-      if (calm()) return clear();
-      to.animate({ clipPath: ['polygon(100% 0,100% 0,140% 100%,140% 100%)', 'polygon(-40% 0,100% 0,140% 100%,0 100%)'] },
-        { duration: 620, easing: 'cubic-bezier(.7,0,.2,1)' }).finished.then(clear, clear);
-    });
-    document.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.look === i));
-  }
-  if ($('light').open) fillLight();
-}
-function fillLight() {
-  const g = looks[look], im = $('lightImg');
-  im.src = src(g.photo); im.alt = g.alt;
-  $('lightName').textContent = g.name; $('lightText').textContent = g.text;
-  if (!calm()) im.animate({ opacity: [0, 1], transform: ['scale(.97)', 'none'] }, { duration: 260, easing: 'ease-out' });
+  if (i === look) return;
+  const to = $('frame').lastElementChild.cloneNode();
+  to.srcset = `${src(looks[i].photo, true)} 480w, ${src(looks[i].photo)} 900w`;
+  to.src = src(looks[i].photo); to.alt = looks[i].alt; to.loading = 'eager';
+  look = i;
+  // התמונה החדשה עולה מעל הישנה בעמעום, ורק אחרי שנטענה
+  to.decode().catch(() => {}).then(() => {
+    if (look !== i) return;
+    $('frame').append(to);
+    const clear = () => { while ($('frame').children.length > 1 && $('frame').lastElementChild === to) $('frame').firstElementChild.remove(); };
+    if (calm()) return clear();
+    to.animate({ opacity: [0, 1], transform: ['scale(1.05)', 'none'] }, { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)' }).finished.then(clear, clear);
+  });
+  document.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.look === i));
+  details();
+  if (!calm()) document.querySelector('.info').animate({ opacity: [0, 1] }, { duration: 450 });
 }
 $('lookList').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (b) show(+b.dataset.look); });
-$('look').addEventListener('click', () => { $('light').showModal(); fillLight(); });
-$('light').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) show(look + +b.dataset.step); });
+details();
+
+// ───── תמונה בגדול: אותו חלון ללוקבוק ול"העבודה מקרוב" ─────
+let album = looks, at = 0;
+function light(i) {
+  at = (i + album.length) % album.length;
+  const g = album[at], im = $('lightImg');
+  im.src = src(g.photo); im.alt = g.alt;
+  $('lightName').textContent = g.name; $('lightName').lang = album === looks ? 'en' : 'he';
+  $('lightText').textContent = g.text || '';
+  $('lightCount').textContent = `${at + 1}/${album.length}`;
+  if (album === looks) show(at);
+  if (!calm()) im.animate({ opacity: [0, 1], transform: ['scale(.97)', 'none'] }, { duration: 300, easing: 'ease-out' });
+}
+$('look').addEventListener('click', () => { album = looks; light(look); $('light').showModal(); });
+$('strip').addEventListener('click', e => { const b = e.target.closest('[data-close-up]'); if (b) { album = cfg.closeups; light(+b.dataset.closeUp); $('light').showModal(); } });
+$('light').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) light(at + +b.dataset.step); });
 $('light').addEventListener('keydown', e => {
-  const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
-  if (step) { e.preventDefault(); show(look + step); }
+  const to = { ArrowLeft: at + 1, ArrowRight: at - 1, Home: 0, End: album.length - 1 }[e.key];
+  if (to !== undefined) { e.preventDefault(); light(to); }
 });
-for (const el of [$('look'), $('light')]) {
+for (const [box, step] of [[$('look'), n => show(look + n)], [$('light'), n => light(at + n)]]) {
   let x = 0, y = 0;
-  el.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
-  el.addEventListener('touchend', e => {
+  box.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', e => {
     const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); show(look + (dx > 0 ? 1 : -1)); }
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { e.preventDefault(); step(dx > 0 ? 1 : -1); }
+  });
+}
+
+// ───── שאלות: פתיחה חלקה, וחצים בין השאלות ─────
+const asks = [...document.querySelectorAll('summary')];
+for (const [n, s] of asks.entries()) {
+  const d = s.parentElement, a = s.nextElementSibling;
+  let run = null;
+  s.addEventListener('click', e => {
+    if (calm()) return;
+    e.preventDefault();
+    const closing = d.open && !d.classList.contains('closing'), from = d.open ? a.offsetHeight : 0;
+    run?.cancel();
+    d.open = true; d.classList.toggle('closing', closing);
+    run = a.animate({ height: [`${from}px`, closing ? '0px' : `${a.offsetHeight}px`], opacity: closing ? [1, 0] : [0, 1] }, { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    run.onfinish = () => { run = null; if (closing) { d.open = false; d.classList.remove('closing'); } };
+  });
+  s.addEventListener('keydown', e => {
+    const to = { ArrowDown: n + 1, ArrowUp: n - 1, Home: 0, End: asks.length - 1 }[e.key];
+    if (to !== undefined && asks[to]) { e.preventDefault(); asks[to].focus(); }
   });
 }
 
 // ───── שעות פתיחה ─────
-{
-  const now = israelNow(), row = document.querySelector(`#hours [data-dow="${dayInfo(now.key).dow}"]`);
-  row.classList.add('now');
-  row.firstElementChild.textContent += ', היום';
+function clock() {
+  const dow = dayInfo(israelNow().key).dow, state = openState(cfg);
+  for (const row of document.querySelectorAll('#hours [data-dow]')) {
+    const now = +row.dataset.dow === dow;
+    row.classList.toggle('now', now);
+    row.firstElementChild.textContent = DAYS[row.dataset.dow] + (now ? ', היום' : '');
+  }
+  if ($('openNow').textContent !== state.text) $('openNow').textContent = state.text;
+  $('openNow').classList.toggle('yes', state.open);
+  $('openNow').hidden = false;
 }
+clock();
+setInterval(clock, 30000);
 
 // ───── כותרת עליונה, כפתור צף וכניסת אלמנטים ─────
-const head = document.querySelector('header'), dock = $('dock'), blocks = [...document.querySelectorAll('main section, footer')];
-const THEMES = ['white', 'blue', 'ink'];
+const dock = $('dock'), blocks = [...document.querySelectorAll('main section, footer')];
 let queued = false;
 function paint() {
   queued = false;
-  const line = head.getBoundingClientRect().bottom + 1, slope = parseFloat(getComputedStyle(blocks.at(-1)).paddingTop) - 44;
-  const at = blocks.findLast(p => { const r = p.getBoundingClientRect(), s = p.matches('.slant') ? slope : 0; return r.top + s <= line && r.bottom > line; });
-  const red = !at || at.matches('.hero, .red, footer');
-  head.className = red ? '' : `on-${THEMES.find(t => at.classList.contains(t)) || 'white'}`;
+  const line = head.getBoundingClientRect().bottom - 8;
+  const at = blocks.findLast(p => { const r = p.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+  head.classList.toggle('light-on', Boolean(at) && !at.closest('.dark'));
+  head.classList.toggle('stuck', scrollY > 24);
   const b = $('book').getBoundingClientRect();
   dock.classList.toggle('show', $('heroBtn').getBoundingClientRect().bottom < 0 && !(b.top < innerHeight * .7 && b.bottom > 80));
 }
@@ -277,7 +357,7 @@ if (!reduced.matches) {
   const seen = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.band h2, .step h2, .wipe, .stripes').forEach(el => seen.observe(el));
+  document.querySelectorAll('.band h2, .rise, .wipe, .stripes').forEach(el => seen.observe(el));
 }
 
 $('pause').addEventListener('click', () => {
@@ -285,7 +365,7 @@ $('pause').addEventListener('click', () => {
   dispatchEvent(new Event('scroll')); // מעיר את העמוד התלת־ממדי
 });
 
-draw(); paint(); refresh();
+draw(); go(1, false); paint(); refresh();
 // דף שנשאר פתוח מתעדכן כשחוזרים אליו
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !sending) { draw(); refresh(); } });
 if (api) {

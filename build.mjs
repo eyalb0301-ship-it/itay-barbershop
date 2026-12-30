@@ -63,6 +63,7 @@ export function parts(c) {
   const schema = demo ? '' : `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'HairSalon', name: c.name, url: site, image: `${site}share.jpg`,
     telephone: `+${wa}`, address: { '@type': 'PostalAddress', streetAddress: addr, addressCountry: 'IL' },
+    makesOffer: c.services.items.map(s => ({ '@type': 'Offer', price: s.price, priceCurrency: 'ILS', itemOffered: { '@type': 'Service', name: s.name } })),
     ...(ig && { sameAs: [`https://www.instagram.com/${ig}/`] }),
     openingHoursSpecification: c.hours.week.flatMap((h, i) => h ? [{
       '@type': 'OpeningHoursSpecification',
@@ -100,20 +101,22 @@ export function parts(c) {
     servicesTag: tag(!c.services.approved || !c.gallery.approved, c.services.approved ? 'התמונות להמחשה' : 'המחירים והתמונות לדוגמה'),
     priceTag: tag(!c.services.approved, 'לדוגמה'), hoursTag: tag(!c.hours.approved, 'לדוגמה'),
     hoursLead: c.hours.approved ? '' : '<p class="lead"><span class="tag">השעות לדוגמה</span></p>',
+    heroTag: tag(!c.gallery.approved, 'התמונה להמחשה'),
+    ticketNote: api ? 'השעה נשמרת לך רק אחרי שמופיעה ההודעה "התור נקבע".' : 'זו בקשה. התור נקבע סופית רק אחרי שהמספרה מאשרת.',
     navAbout: showAbout ? '<a href="#about">אודות</a>' : '', navFaq: faq.length ? '<a href="#faq">שאלות</a>' : '',
     services: list(c.services.items, (s, n) => `    <li>
-      <button type="button" data-g="service" data-v="${s.id}" aria-pressed="${n === 0}"><b>${esc(s.name)}</b><i>${s.price} ₪</i></button>
+      <button type="button" data-g="service" data-v="${s.id}" aria-pressed="${n === 0}"><span><b>${esc(s.name)}</b> <small>${esc(s.line)} כ־${s.min} דקות</small></span> <i>${s.price} ₪</i></button>
       <div class="more"><div class="inside">
         <span class="shot">${img(s.photo, '', '(min-width:760px) 36vw, 46vw')}</span>
-        <div><p>${esc(s.line)}</p><p class="min">כ־${s.min} דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+        <a class="btn" href="#book">לקביעת תור</a>
       </div></div>
     </li>`),
-    serviceChips: list(c.services.items, s => `<button type="button" data-g="service" data-v="${s.id}" aria-pressed="false">${esc(s.name)}</button>`),
+    serviceChips: list(c.services.items, s => `<button type="button" data-g="service" data-v="${s.id}" aria-pressed="false"><b>${esc(s.name)}</b> <span>כ־${s.min} דקות</span> <i>${s.price} ₪</i></button>`),
     galleryNote: c.gallery.approved ? 'עבודות מהמספרה.' : 'התמונות להמחשה בלבד, ולא צולמו במספרה.',
     galleryTag: c.gallery.approved ? '' : '<span class="tag">תמונה להמחשה</span>',
     galleryFirst: img(c.gallery.items[0].photo, c.gallery.items[0].alt, '(min-width:760px) 42vw, 90vw'),
-    galleryList: list(c.gallery.items, (g, i) => `      <li><button type="button" data-look="${i}" aria-pressed="${i === 0}"><b lang="en" dir="ltr">${esc(g.name)}</b><span>${esc(g.text)}</span></button></li>`),
-    closeups: list(c.closeups, p => `    <figure>${img(p.photo, p.alt, '(min-width:760px) 24vw, 78vw')}<figcaption>${esc(p.name)}</figcaption></figure>`),
+    galleryList: list(c.gallery.items, (g, i) => `      <li><button type="button" data-look="${i}" aria-pressed="${i === 0}"><b lang="en" dir="ltr">${esc(g.name)}</b></button></li>`),
+    closeups: list(c.closeups, (p, i) => `    <li class="rise"><button type="button" data-close-up="${i}" aria-haspopup="dialog">${img(p.photo, p.alt, '(min-width:760px) 24vw, 70vw')}<span>${esc(p.name)}</span></button></li>`),
     about: showAbout ? `<section class="band about" id="about">
   <div class="wrap">
     <figure class="wipe">${img(c.about.photo, c.about.photoAlt, '(min-width:760px) 40vw, 90vw')}${c.about.approved ? '' : `<figcaption><span class="tag">כאן תהיה תמונה של ${esc(c.owner)}</span></figcaption>`}</figure>
@@ -121,7 +124,7 @@ export function parts(c) {
       <h2>מי זה ${esc(c.owner)}</h2>
       <p class="lead">${esc(c.about.lead)}${tag(!c.about.approved, 'טקסט זמני')}</p>
       <dl>
-${list(c.about.parts, p => `        <div><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`)}
+${list(c.about.parts, p => `        <div class="rise"><dt>${esc(p.title)}</dt><dd>${esc(p.text)}</dd></div>`)}
       </dl>
     </div>
   </div>
@@ -130,13 +133,13 @@ ${list(c.about.parts, p => `        <div><dt>${esc(p.title)}</dt><dd>${esc(p.tex
   <div class="wrap">
     <h2>מה הלקוחות אומרים</h2>
     ${c.reviews.items.length ? `<ul class="quotes">
-${list(c.reviews.items, r => `      <li>${stars(r.rating)}<blockquote>${esc(r.text)}</blockquote><p><b>${esc(r.name)}</b>${r.source === 'google' ? ' <span>מתוך גוגל</span>' : ''}</p></li>`)}
+${list(c.reviews.items, r => `      <li class="rise">${stars(r.rating)}<blockquote>${esc(r.text)}</blockquote><p><b>${esc(r.name)}</b>${r.source === 'google' ? ' <span>מתוך גוגל</span>' : ''}</p></li>`)}
     </ul>` : `<p class="lead">עדיין אין כאן ביקורות. האזור ייפתח כשיגיעו ביקורות אמיתיות של לקוחות.</p>
-    <ul class="quotes blank" aria-hidden="true">${`<li><span class="stars">${star(false).repeat(5)}</span><i></i><i></i><i></i></li>`.repeat(3)}</ul>`}
+    <ul class="quotes blank" aria-hidden="true">${`<li><span class="stars">${star(false).repeat(5)}</span><i></i><i></i><i></i><p>מקום לביקורת אמיתית</p></li>`.repeat(3)}</ul>`}
     ${google ? `<p><a class="btn" href="${esc(google)}" ${out}>כל הביקורות בגוגל</a></p>` : ''}
   </div>
 </section>` : '',
-    faq: faq.length ? `<section class="band ink faq" id="faq">
+    faq: faq.length ? `<section class="band sand faq" id="faq">
   <div class="wrap">
     <h2>שאלות נפוצות</h2>
     <div>

@@ -47,89 +47,128 @@
 
 <main>
 <div id="story">
-  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt="" width="390" height="780" fetchpriority="high"></picture></div></div>
-  <section class="hero" id="top">
+  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt="" width="253" height="760"></picture></div></div>
+  <section class="hero dark" id="top">
+    <picture class="scene"><source media="(min-width:760px)" srcset="photos/hero-wide.webp"><img src="photos/hero.webp" alt="" width="1000" height="1500" fetchpriority="high"></picture>
     <button type="button" class="pause" id="pause" aria-pressed="false">עצירת התנועה</button>
     <h1><span>המספרה של</span> <b>{{owner}}</b></h1>
     <div class="say">
       <p>תספורות, זקן וגילוח בסכין.</p>
-      <a class="btn" href="#book" id="heroBtn">קביעת תור</a>
+      <div class="acts">
+        <a class="btn" href="#book" id="heroBtn">קביעת תור</a>
+        <a class="btn line" href="#services">לשירותים ומחירים</a>
+      </div>
+      {{heroTag}}
     </div>
+    <span class="cue" aria-hidden="true"></span>
   </section>
-  <section class="step white">
-    <div class="say">
-      <h2>קודם מדברים</h2>
-      <p>איך השיער מסתדר בבוקר, מה עבד בתספורת הקודמת ומה פחות. אפשר להביא תמונה.</p>
-    </div>
-  </section>
-  <section class="step blue">
-    <div class="say">
-      <h2>אחר כך חותכים</h2>
-      <p>מכונה לצדדים, מספריים למעלה, ומעבר נקי ביניהם. עוצרים באמצע ומראים במראה.</p>
-    </div>
-  </section>
-  <section class="step red">
-    <div class="say">
-      <h2>ומסיימים בסכין</h2>
-      <p>קו נקי בעורף ובפאות, מגבת חמה, והסבר קצר איך לסדר את זה לבד בבית.</p>
-    </div>
+  <section class="process dark" aria-label="איך זה עובד">
+    <ol>
+      <li class="rise"><span class="num" aria-hidden="true">01</span>
+        <h2>קודם מדברים</h2>
+        <p>איך השיער מסתדר בבוקר, מה עבד בתספורת הקודמת ומה פחות. אפשר להביא תמונה.</p></li>
+      <li class="rise"><span class="num" aria-hidden="true">02</span>
+        <h2>אחר כך חותכים</h2>
+        <p>מכונה לצדדים, מספריים למעלה, ומעבר נקי ביניהם. עוצרים באמצע ומראים במראה.</p></li>
+      <li class="rise"><span class="num" aria-hidden="true">03</span>
+        <h2>ומסיימים בסכין</h2>
+        <p>קו נקי בעורף ובפאות, מגבת חמה, והסבר קצר איך לסדר את זה לבד בבית.</p></li>
+    </ol>
   </section>
 </div>
 
 <section class="band services" id="services">
   <h2>מה עושים היום?</h2>
-  <p class="lead">שירותים ומחירים. נוגעים בפס כדי לבחור.{{servicesTag}}</p>
+  <p class="lead">שירותים ומחירים. נוגעים בשירות, וממשיכים ישר לבחירת יום ושעה.{{servicesTag}}</p>
   <ul class="stripes" id="menu">
 {{services}}
   </ul>
 </section>
 
-<section class="band red slant gallery" id="gallery">
-  <h2>איזו תספורת מתאימה לך?</h2>
-  <p class="lead">{{galleryNote}}</p>
-  <div class="looks">
-    <div class="lookbox">
-      <button type="button" class="look" id="look" aria-haspopup="dialog" aria-label="פתיחת התמונה בגדול"><span class="frame" id="frame">{{galleryFirst}}</span></button>
-      {{galleryTag}}
-    </div>
-    <ul id="lookList">
+<section class="band dark gallery" id="gallery">
+  <div class="wrap">
+    <h2>איזו תספורת מתאימה לך?</h2>
+    <p class="lead">{{galleryNote}}</p>
+    <div class="looks">
+      <ul id="lookList">
 {{galleryList}}
-    </ul>
+      </ul>
+      <div class="lookbox">
+        <button type="button" class="look" id="look" aria-haspopup="dialog" aria-label="פתיחת התמונה בגדול"><span class="frame" id="frame">{{galleryFirst}}</span></button>
+        {{galleryTag}}
+      </div>
+      <div class="info" aria-live="polite">
+        <p class="info-text" id="lookText"></p>
+        <dl>
+          <div><dt>למי זה מתאים</dt><dd id="lookFits"></dd></div>
+          <div><dt>תחזוקה</dt><dd><span class="meter" id="lookMeter" aria-hidden="true"><i></i><i></i><i></i></span> <span id="lookCare"></span></dd></div>
+        </dl>
+      </div>
+    </div>
+    <h3>העבודה מקרוב</h3>
   </div>
-  <h3>העבודה מקרוב</h3>
-  <div class="strip" tabindex="0" role="region" aria-label="תמונות, אפשר לגלול הצידה">
+  <ul class="strip" id="strip">
 {{closeups}}
-  </div>
+  </ul>
 </section>
 
 {{about}}
 
-<section class="band blue slant book" id="book">
+<section class="band dark book" id="book">
   <div class="wrap">
     <h2>קביעת תור</h2>
     <p class="lead">{{bookIntro}}</p>
     <noscript><p class="lead">כדי לבחור תור באתר צריך להפעיל JavaScript בדפדפן.</p></noscript>
-    <form id="form" novalidate>
-      <div class="picks">
-        <fieldset id="fService" tabindex="-1"><legend>מה עושים?</legend><div class="chips">
+    <div class="desk">
+      <form id="form" novalidate>
+        <ol class="steps" id="steps" aria-label="שלבי קביעת התור">
+          <li><button type="button" data-go="1"><span>1</span> שירות</button></li>
+          <li><button type="button" data-go="2"><span>2</span> יום ושעה</button></li>
+          <li><button type="button" data-go="3"><span>3</span> פרטים</button></li>
+        </ol>
+        <fieldset data-panel="1"><legend tabindex="-1" id="fService">מה עושים?</legend>
+          <div class="cards">
 {{serviceChips}}
-        </div></fieldset>
-        <fieldset><legend>באיזה יום?</legend><div class="days" id="fDay" tabindex="-1"></div></fieldset>
-        <fieldset aria-describedby="timeNote"><legend>באיזו שעה?</legend>
-          <div class="times" id="fTime" tabindex="-1"></div>
-          <p class="hint" id="timeNote">{{timeNote}}</p>
+          </div>
         </fieldset>
-        <fieldset><legend>מי מגיע?</legend>
+        <div data-panel="2" hidden>
+          <fieldset><legend tabindex="-1" id="fDayTitle">באיזה יום?</legend>
+            <button type="button" class="quick" id="soonest">הכי מוקדם שאפשר</button>
+            <div class="days" id="fDay" tabindex="-1"></div></fieldset>
+          <fieldset aria-describedby="timeNote"><legend>באיזו שעה?</legend>
+            <div class="times" id="fTime" tabindex="-1"></div>
+            <p class="hint" id="timeNote">{{timeNote}}</p>
+          </fieldset>
+        </div>
+        <fieldset data-panel="3" hidden><legend tabindex="-1" id="fWho">מי מגיע?</legend>
           <div class="pair">
             <div><label for="fName">שם</label>
-            <input id="fName" name="name" required maxlength="60" aria-describedby="note" autocomplete="name"></div>
+            <input id="fName" name="name" required maxlength="60" aria-describedby="fNameErr" autocomplete="name">
+            <p class="err" id="fNameErr"></p></div>
             <div><label for="fPhone">טלפון נייד</label>
-            <input id="fPhone" name="tel" type="tel" inputmode="tel" required maxlength="20" aria-describedby="note" autocomplete="tel" dir="ltr" placeholder="05X-XXX-XXXX"></div>
+            <input id="fPhone" name="tel" type="tel" inputmode="tel" required maxlength="20" aria-describedby="fPhoneErr" autocomplete="tel" dir="ltr" placeholder="05X-XXX-XXXX">
+            <p class="err" id="fPhoneErr"></p></div>
           </div>
           <p class="hint">{{formNote}}</p>
+          <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
         </fieldset>
-      </div>
-      <div class="ticket">
+        <p class="note" id="note" role="alert"></p>
+        <div class="acts" id="acts">
+          <button class="btn" id="next" type="button">המשך</button>
+          <button class="btn" id="send" type="submit" hidden>{{sendLabel}}</button>
+          <button class="btn line" id="back" type="button" hidden>חזרה</button>
+        </div>
+        <div class="done" id="done" tabindex="-1" hidden>
+          <h3 id="doneTitle"></h3>
+          <p id="doneText"></p>
+          <pre id="doneMsg"></pre>
+          <div class="acts">
+            <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
+            <button class="btn line" id="again" type="button">תור נוסף</button>
+          </div>
+        </div>
+      </form>
+      <aside class="ticket" aria-label="סיכום הבקשה">
         <div aria-live="polite">
           <p class="state" id="state"></p>
           <p class="what" id="tWhat"></p>
@@ -137,17 +176,9 @@
           <p class="when" id="tWhen"></p>
           <p class="cost"><span id="tMin"></span> <span><b id="tPrice"></b>{{priceTag}}</span></p>
         </div>
-        <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
-        <button class="btn" id="send" type="submit">{{sendLabel}}</button>
-        <p class="note" id="note" role="alert"></p>
-        <div class="done" id="done" tabindex="-1" hidden>
-          <h3 id="doneTitle"></h3>
-          <p id="doneText"></p>
-          <pre id="doneMsg"></pre>
-          <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
-        </div>
-      </div>
-    </form>
+        <p class="fine">{{ticketNote}}</p>
+      </aside>
+    </div>
   </div>
 </section>
 
@@ -158,6 +189,7 @@
   <div class="wrap">
     <div>
       <h2>שעות פתיחה</h2>
+      <p class="open-now" id="openNow" hidden></p>
       {{hoursLead}}
       <ul id="hours">
 {{hours}}
@@ -175,12 +207,12 @@
 </section>
 </main>
 
-<footer class="slant">
+<footer class="dark">
   <p class="big" aria-hidden="true">{{owner}}</p>
   <div class="foot">
     <p>{{name}}</p>
     <p><a href="#services">שירותים</a> <a href="#gallery">תספורות</a> <a href="#book">קביעת תור</a> <a href="#visit">שעות וקשר</a></p>
-    <p><a href="accessibility.html">הצהרת נגישות</a> <a href="privacy.html">מדיניות פרטיות</a> <a href="terms.html">תנאי שימוש</a></p>
+    <p class="law"><a href="accessibility.html">הצהרת נגישות</a> <a href="privacy.html">מדיניות פרטיות</a> <a href="terms.html">תנאי שימוש</a></p>
     {{sample}}
   </div>
 </footer>
@@ -188,9 +220,11 @@
 <a class="btn dock" id="dock" href="#book">קביעת תור</a>
 
 <dialog class="light" id="light" aria-label="תמונה בגדול">
-  <figure><img id="lightImg" alt="" width="900" height="1125"><figcaption><b id="lightName" lang="en" dir="ltr"></b> <span id="lightText"></span> {{galleryTag}}</figcaption></figure>
+  <figure><img id="lightImg" alt="" width="900" height="1125">
+    <figcaption><b id="lightName"></b> <span id="lightText"></span> {{galleryTag}}</figcaption></figure>
   <div class="tools">
     <button type="button" data-step="-1">הקודמת</button>
+    <p id="lightCount" aria-live="polite"></p>
     <button type="button" data-step="1">הבאה</button>
     <button type="button" data-close>סגירה</button>
   </div>
