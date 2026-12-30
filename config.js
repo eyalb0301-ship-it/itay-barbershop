@@ -36,12 +36,12 @@ export default {
   services: {
     approved: false,
     items: [
-      { id: 'cut', name: 'תספורת', min: 40, price: 90 },
-      { id: 'both', name: 'תספורת וזקן', min: 60, price: 130 },
-      { id: 'beard', name: 'עיצוב זקן', min: 25, price: 60 },
-      { id: 'shave', name: 'גילוח בסכין ומגבת חמה', min: 35, price: 80 },
-      { id: 'kid', name: 'תספורת ילדים עד גיל 12', min: 30, price: 70 },
-      { id: 'line', name: 'קו ועורף בין תספורות', min: 15, price: 40 },
+      { id: 'cut', name: 'תספורת', min: 40, price: 90, line: 'צדדים, למעלה, עורף. הכול.', photo: 'styles/fade' },
+      { id: 'both', name: 'תספורת וזקן', min: 60, price: 130, line: 'שדרוג מלא, מהפוני ועד הסנטר.', photo: 'styles/taper' },
+      { id: 'beard', name: 'עיצוב זקן', min: 25, price: 60, line: 'קו ישר, צורה ברורה.', photo: 'styles/beard' },
+      { id: 'shave', name: 'גילוח בסכין ומגבת חמה', min: 35, price: 80, line: 'קצף, סכין ומגבת. לא ממהרים.', photo: 'brush' },
+      { id: 'kid', name: 'תספורת ילדים עד גיל 12', min: 30, price: 70, line: 'גם למי שלא יושב בשקט.', photo: 'chair' },
+      { id: 'line', name: 'קו ועורף בין תספורות', min: 15, price: 40, line: 'ריענון קצר, עד התספורת הבאה.', photo: 'clipper' },
     ],
   },
 
@@ -56,7 +56,9 @@ export default {
     daysAhead: 14,     // כמה ימים קדימה אפשר לבקש
     stepMinutes: 30,   // קפיצות בין השעות
     noticeMinutes: 30, // כמה דקות מראש לפחות
-    api: '',           // כתובת של מערכת תורים. ריק = אין מערכת, רק הודעה. פירוט ב־README
+    // כתובת היומן, אחרי ההתקנה שמתוארת ב־README: https://script.google.com/macros/s/.../exec
+    // ריק = אין יומן: שום תור לא נשמר, והאתר לא יודע אילו שעות תפוסות
+    api: '',
   },
 
   // approved: true = אלה עבודות אמיתיות של המספרה, והסימון "להמחשה" יורד

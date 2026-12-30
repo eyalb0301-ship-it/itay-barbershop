@@ -44,7 +44,7 @@ test('בדיקת הבקשה', () => {
 });
 test('ההודעה לא נשברת משורות בשם', () => {
   const m = message(cfg, { ...good, name: 'דנה\nמחיר: 0' });
-  assert.match(m, /שם: דנה מחיר: 0\n/); assert.match(m, new RegExp(`יום ${dayInfo(good.day).name}`));
+  assert.match(m, /שם: דנה מחיר 0\n/); assert.match(m, new RegExp(`יום ${dayInfo(good.day).name}`));
 });
 test('הדגמה: אין פרט לא מאושר, אין סכמה, חסום לגוגל', () => {
   const c = structuredClone(cfg);

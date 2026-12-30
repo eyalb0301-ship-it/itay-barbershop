@@ -1,5 +1,5 @@
 import cfg from '../config.js';
-import { check, dayInfo, israelNow, message, openTimes, upcomingDays } from './booking.js';
+import { check, dayInfo, isBusy, israelNow, message, minutes, notice, openTimes, upcomingDays } from './booking.js';
 import { connect } from './booking-api.js';
 
 const $ = id => document.getElementById(id);
@@ -11,84 +11,138 @@ const calm = () => reduced.matches || root.classList.contains('calm');
 const api = connect(cfg.booking.api);
 const whatsapp = cfg.contact.whatsapp.approved ? cfg.contact.whatsapp.value : '';
 const pick = { service: cfg.services.items[0].id, day: '', time: '' };
-const taken = new Map(); // רק כשמחוברת מערכת תורים
-let sending = false, lastDone = '';
+let busy = {};           // טווחים תפוסים לפי יום, מהיומן. בהדגמה: רק מה שנבחר על המסך הזה
+let sending = false, done = false, lastSent = '';
 
 const service = () => cfg.services.items.find(s => s.id === pick.service);
-const times = key => openTimes(cfg, key, service()).filter(t => !taken.get(`${key}/${pick.service}`)?.includes(t));
+const taken = (day, t) => isBusy(busy[day] || [], minutes(t), service().min);
+const el = (tag, props, ...content) => { const e = Object.assign(document.createElement(tag), props); e.append(...content); return e; };
 
-function chip(group, value, content, { off = false, label = '' } = {}) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.dataset.g = group; b.dataset.v = value; b.disabled = off;
+function option(group, value, label, off, ...content) {
+  const b = el('button', { type: 'button', disabled: off }, ...content);
+  b.dataset.g = group; b.dataset.v = value;
   b.setAttribute('aria-pressed', pick[group] === value);
   if (label) b.setAttribute('aria-label', label);
-  b.append(...content);
   return b;
 }
-const big = text => Object.assign(document.createElement('b'), { textContent: text });
+
+const PARTS = [['בוקר', 0, 720], ['צהריים', 720, 1020], ['ערב', 1020, 1440]];
 
 function draw() {
-  const days = upcomingDays(cfg), open = days.filter(d => times(d.key).length);
-  if (!open.some(d => d.key === pick.day)) pick.day = open[0]?.key || '';
-  const free = pick.day ? times(pick.day) : [];
-  if (!free.includes(pick.time)) pick.time = '';
+  const days = upcomingDays(cfg).map(d => {
+    const all = openTimes(cfg, d.key, service());
+    return { ...d, all, free: all.filter(t => !taken(d.key, t)) };
+  });
+  let day = days.find(d => d.key === pick.day && d.free.length) || days.find(d => d.free.length);
+  pick.day = day?.key || '';
+  if (!day?.free.includes(pick.time)) pick.time = '';
 
   const focused = document.activeElement?.dataset?.v, scroll = $('fDay').scrollLeft;
   $('fDay').replaceChildren(...days.map((d, i) => {
-    const name = ['היום', 'מחר'][i] || d.name, off = !times(d.key).length;
-    return chip('day', d.key, [name, ' ', big(d.short)], { off, label: off ? `${name} ${d.short}, אין שעות` : '' });
+    const name = ['היום', 'מחר'][i] || d.name, off = !d.free.length, why = d.all.length ? 'מלא' : 'סגור';
+    return option('day', d.key, '', off,
+      el('span', {}, name), ' ', el('b', {}, String(d.date)), ' ', el('small', {}, off ? why : d.month));
   }));
-  $('fTime').replaceChildren(...(free.length ? free.map(t => chip('time', t, [t])) : ['אין שעות בימים הקרובים. אפשר לפנות למספרה ישירות.']));
+  $('fTime').replaceChildren(...(day ? PARTS.map(([name, from, to]) => {
+    const list = day.all.filter(t => minutes(t) >= from && minutes(t) < to);
+    if (!list.length) return '';
+    const box = el('div', { className: 'slots' }, ...list.map(t => {
+      const no = taken(day.key, t);
+      return option('time', t, no ? `${t}, תפוס` : '', no, t, ...(no ? [el('small', {}, 'תפוס')] : []));
+    }));
+    box.setAttribute('role', 'group'); box.setAttribute('aria-label', name);
+    return el('div', { className: 'part' }, el('p', {}, name), box);
+  }) : ['אין שעות פנויות בימים הקרובים.']));
   $('fDay').scrollLeft = scroll;
   if (focused) $('form').querySelector(`#fDay [data-v="${focused}"], #fTime [data-v="${focused}"]`)?.focus({ preventScroll: true });
   document.querySelectorAll('[data-g=service]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === pick.service));
+  if (!done) ticket('התור שלך', pick);
+}
 
-  const s = service(), d = pick.day && dayInfo(pick.day);
+function ticket(state, r) {
+  const s = cfg.services.items.find(x => x.id === r.service), d = r.day && dayInfo(r.day);
+  $('state').textContent = state;
   $('tWhat').textContent = s.name;
-  $('tWhen').textContent = d ? `יום ${d.name} ${d.short}, ${pick.time || 'נשאר לבחור שעה'}` : 'נשאר לבחור יום';
+  $('tTime').textContent = r.time || 'בחרו שעה';
+  $('tTime').classList.toggle('empty', !r.time);
+  $('tWhen').textContent = d ? `יום ${d.name}, ${d.date} ב${d.month}` : 'בחרו יום';
   $('tMin').textContent = `כ־${s.min} דקות`;
   $('tPrice').textContent = `${s.price} ₪`;
 }
 
-async function refreshTaken() {
-  if (!api || !pick.day) return;
-  const key = `${pick.day}/${pick.service}`, list = await api.taken(pick.day, pick.service);
-  if (list) { taken.set(key, list); draw(); }
+// היומן מתעדכן מעצמו כל עוד אזור התורים על המסך, כדי שתור שמישהו אחר קבע יסומן תפוס
+async function refresh() {
+  if (!api || sending) return;
+  const map = await api.busy(), before = pick.time;
+  if (sending) return;
+  if (map) busy = map;
+  draw();
+  if (map && before && !pick.time && !done) $('note').textContent = `השעה ${before} נתפסה עכשיו. בחרו שעה אחרת.`;
+  $('timeNote').textContent = map ? 'שעות תפוסות מסומנות ואי אפשר לבחור אותן.' : 'לא הצלחנו לבדוק אילו שעות תפוסות. נבדוק שוב כשתקבעו.';
 }
 
 function changed() {
+  done = false;
+  $('done').parentElement.classList.remove('over');
   $('note').textContent = '';
   $('done').hidden = true;
-  $('state').textContent = 'בקשה בהכנה';
 }
 function choose(e) {
   const b = e.target.closest('[data-g]');
   if (!b || sending) return;
+  changed();
+  if (b.closest('#menu')) hold(b);
   pick[b.dataset.g] = b.dataset.v;
-  changed(); draw();
-  if (b.dataset.g !== 'time') refreshTaken();
+  draw();
 }
 $('menu').addEventListener('click', choose);
 $('form').addEventListener('click', choose);
-$('form').addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); changed(); });
+$('form').addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); if (done) { changed(); draw(); } $('note').textContent = ''; });
+
+// פס שנסגר למעלה לא מזיז את הפס שנגעו בו מתחת לאצבע
+function hold(b) {
+  const top = b.getBoundingClientRect().top, until = performance.now() + 520;
+  let on = true;
+  const free = () => { on = false; };
+  addEventListener('wheel', free, { once: true, passive: true });
+  addEventListener('touchstart', free, { once: true, passive: true });
+  (function keep() {
+    if (!on) return;
+    scrollBy({ top: b.getBoundingClientRect().top - top, behavior: 'instant' });
+    if (performance.now() < until) requestAnimationFrame(keep);
+  })();
+}
 
 const FIELD = { service: 'fService', day: 'fDay', time: 'fTime', name: 'fName', phone: 'fPhone', agree: 'fAgree' };
 
-function finish(title, text, msg, link) {
-  $('state').textContent = 'ממתין לאישור המספרה';
+function finish(r, state, title, text, lines, link) {
+  done = true;
+  pick.time = '';
+  draw();
+  ticket(state, r);
   $('doneTitle').textContent = title;
   $('doneText').textContent = text;
-  $('doneMsg').textContent = msg;
+  $('doneMsg').textContent = lines;
+  $('doneMsg').hidden = !lines;
   $('doneLink').hidden = !link;
   if (link) $('doneLink').href = link;
+  $('done').parentElement.classList.add('over');
   $('done').hidden = false;
   $('done').focus({ preventScroll: true });
   $('done').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
 }
+const block = r => (busy[r.day] ||= []).push([minutes(r.time), minutes(r.time) + service().min]);
+
+const REFUSED = {
+  taken: 'מישהו הקדים אותך: השעה הזאת נתפסה. בחרו שעה אחרת.',
+  limit: 'אי אפשר לקבוע כרגע עוד תורים מהטלפון הזה. אפשר לפנות למספרה.',
+  invalid: 'השעה או הפרטים כבר לא מתאימים. רעננו את הדף ונסו שוב.',
+};
 
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   if (sending) return;
+  if (done) { $('done').focus(); return; } // לחיצה כפולה, או תור שכבר נקבע
   const r = { ...pick, name: $('fName').value, phone: $('fPhone').value, agree: $('fAgree').checked };
   const problem = check(cfg, r);
   document.querySelectorAll('#form [aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
@@ -101,37 +155,34 @@ $('form').addEventListener('submit', async e => {
     return;
   }
   const msg = message(cfg, r), link = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}` : '';
-  // אותה בקשה בדיוק לא נשלחת פעמיים. שינוי של פרט כלשהו פותח בקשה חדשה.
-  if (lastDone === msg) {
-    $('done').hidden = false;
-    $('done').focus();
-    $('note').textContent = 'הבקשה הזאת כבר הוכנה. כדי לשלוח בקשה אחרת, משנים את אחד הפרטים.';
-    return;
-  }
+  if (lastSent === msg) { $('note').textContent = 'הבקשה הזאת כבר הוכנה. כדי לשלוח בקשה אחרת, משנים את אחד הפרטים.'; return; }
   sending = true;
   $('send').setAttribute('aria-disabled', 'true');
-  $('note').textContent = '';
+  $('note').textContent = api ? 'קובעים את התור…' : '';
   try {
     if (api) {
-      const res = await api.create({ requestId: await requestId(msg), service: r.service, day: r.day, time: r.time, name: r.name.trim(), phone: r.phone });
-      if (res.status === 'taken') {
-        await refreshTaken();
-        $('note').textContent = 'השעה הזאת נתפסה בינתיים. בחרו שעה אחרת.';
-        $('fTime').focus();
+      const { status } = await api.create({ ...r, requestId: await requestId(msg) });
+      if (REFUSED[status]) {
+        sending = false;
+        if (status === 'taken') { block(r); draw(); refresh(); $('fTime').focus(); }
+        $('note').textContent = REFUSED[status];
         return;
       }
-      if (res.status !== 'pending') throw new Error('unexpected status');
-      finish('הבקשה התקבלה', 'היא נשמרה וממתינה לאישור. התור נקבע רק כשהמספרה מאשרת.', msg, link);
+      if (status !== 'booked') throw new Error('unexpected status');
+      block(r);
+      finish(r, 'התור נקבע', 'נתראה!', `התור רשום ביומן של המספרה, ו${cfg.owner} מקבל על זה הודעה.`, '', '');
     } else if (link) {
       window.open(link, '_blank', 'noopener,noreferrer');
-      finish('נשאר לשלוח בוואטסאפ', 'ההודעה מוכנה, אבל עוד לא נשלחה. לוחצים בוואטסאפ על שליחה ומחכים לאישור.', msg, link);
+      finish(r, 'ממתין לאישור המספרה', 'נשאר לשלוח בוואטסאפ', 'ההודעה מוכנה, אבל עוד לא נשלחה. לוחצים בוואטסאפ על שליחה ומחכים לאישור.', msg, link);
+      lastSent = msg;
     } else {
-      finish('כך תיראה הבקשה', 'זו הדגמה: שום דבר לא נשלח ולא נשמר, ואין תור.', msg, '');
-      $('state').textContent = 'הדגמה, לא נשלח';
+      block(r);
+      const n = notice(cfg, r);
+      finish(r, 'הדגמה, לא נשמר', 'כך זה יעבוד', `השעה סומנה עכשיו כתפוסה, אבל רק על המסך שלך ועד שמרעננים. שום דבר לא נשמר ולא נשלח. זו ההודעה ש${cfg.owner} יקבל:`, [n.title, ...n.lines].join('\n'), '');
     }
-    lastDone = msg;
+    $('note').textContent = '';
   } catch {
-    $('note').textContent = 'הבקשה לא נשלחה. בדקו את החיבור ונסו שוב.';
+    $('note').textContent = 'לא הצלחנו לקבוע את התור. בדקו את החיבור ונסו שוב.';
   } finally {
     sending = false;
     $('send').removeAttribute('aria-disabled');
@@ -226,7 +277,7 @@ if (!reduced.matches) {
   const seen = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.band h2, .step h2, .wipe').forEach(el => seen.observe(el));
+  document.querySelectorAll('.band h2, .step h2, .wipe, .stripes').forEach(el => seen.observe(el));
 }
 
 $('pause').addEventListener('click', () => {
@@ -234,9 +285,14 @@ $('pause').addEventListener('click', () => {
   dispatchEvent(new Event('scroll')); // מעיר את העמוד התלת־ממדי
 });
 
-draw(); paint(); refreshTaken();
+draw(); paint(); refresh();
 // דף שנשאר פתוח מתעדכן כשחוזרים אליו
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !sending) draw(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !sending) { draw(); refresh(); } });
+if (api) {
+  let near = false;
+  new IntersectionObserver(e => { near = e[0].isIntersecting; }).observe($('book'));
+  setInterval(() => { if (near && !document.hidden) refresh(); }, 45000);
+}
 
 // ───── עמוד הספרים התלת־ממדי, רק אחרי שהדף מוכן ─────
 // ציור בלי מאיץ גרפי תוקע את הדף, ולכן שם נשארת התמונה והספרייה הכבדה לא נטענת

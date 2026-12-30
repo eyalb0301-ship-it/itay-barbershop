@@ -1,7 +1,7 @@
 // בונה את האתר מ־config.js ומתיקיית src. הקבצים שנוצרים בתיקייה הראשית הם מה שעולה לאוויר.
 import { build } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { DAYS } from './src/booking.js';
 
@@ -29,7 +29,7 @@ export function mistakes(c) {
   if (w && !/^9725\d{8}$/.test(w)) bad.push('contact.whatsapp חייב להיות בצורה 9725XXXXXXXX');
   if (i && !/^[\w.]{1,30}$/.test(i)) bad.push('contact.instagram הוא שם משתמש בלבד');
   if (g && !g.startsWith('https://')) bad.push('reviews.googleUrl חייב להתחיל ב־https://');
-  if (c.booking.api && !c.booking.api.startsWith('https://')) bad.push('booking.api חייב להתחיל ב־https://');
+  if (c.booking.api && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.booking.api)) bad.push('booking.api חייב להיות כתובת של Apps Script שמסתיימת ב־/exec');
   for (const r of c.reviews.items) if (!r.name || !r.text || !(r.rating >= 1 && r.rating <= 5)) bad.push('ביקורת בלי שם, טקסט או דירוג 1 עד 5');
   return bad;
 }
@@ -71,7 +71,9 @@ export function parts(c) {
     }] : []),
   }).replace(/</g, '\\u003c')}</script>`;
 
-  const connect = c.booking.api ? ` connect-src ${new URL(c.booking.api).origin};` : '';
+  // Apps Script מפנה את התשובה לכתובת השנייה
+  const connect = c.booking.api ? ' connect-src https://script.google.com https://script.googleusercontent.com;' : '';
+  const api = Boolean(c.booking.api);
   const legal = Object.fromEntries(Object.entries({
     businessName: 'השם הרשום של העסק', businessId: 'ח.פ או מספר עוסק', retention: 'כמה זמן נשמרות הודעות של לקוחות',
     cancellation: 'מדיניות הביטולים של המספרה', placeAccess: 'כניסה, מדרגות, חניה ושירותים במקום',
@@ -86,14 +88,26 @@ export function parts(c) {
     pageClass: demo ? 'demo' : '',
     demoBar: demo ? '<aside class="demobar" aria-label="הודעת הדגמה">אתר הדגמה. המחירים, השעות והטקסטים לדוגמה.</aside>' : '',
     legalNote: missing(c).some(k => k.startsWith('legal') || k.startsWith('contact')) ? '<p class="draft">טיוטה. הסימונים הצהובים הם פרטים שחסרים, וצריך להשלים ולאמת אותם לפני שהאתר נפתח ללקוחות.</p>' : '',
-    apiNote: c.booking.api ? 'הבקשה נשמרת גם במערכת התורים של המספרה.' : 'האתר אינו שומר אותם.',
-    waNote: wa ? 'הפרטים מגיעים למספרה רק אם לוחצים על שליחה בוואטסאפ.' : 'כרגע האתר בהדגמה, ולכן ההודעה מוצגת על המסך ולא נשלחת לאף אחד.',
+    bookIntro: api ? 'בוחרים, משאירים שם וטלפון, והשעה שלך.' : 'בוחרים, משאירים שם וטלפון ושולחים בקשה. התור נקבע רק אחרי שהמספרה מאשרת.',
+    timeNote: api ? 'שעות תפוסות מסומנות ואי אפשר לבחור אותן.' : `אלה שעות הפתיחה${tag(!c.hours.approved, 'לדוגמה')}. עדיין אין חיבור ליומן, ולכן האתר לא יודע אילו שעות תפוסות.`,
+    formNote: api ? 'השם והטלפון נשמרים ביומן של המספרה, רק בשביל התור.' : 'השם והטלפון משמשים רק להכנת הבקשה לתור, והאתר לא שומר אותם.',
+    apiNote: api ? 'השם, הטלפון והמועד נשמרים ביומן Google של המספרה, והיא מקבלת עליהם הודעה במייל. לאתר עצמו חוזרות רק השעות התפוסות, בלי שמות.' : 'האתר אינו שומר אותם.',
+    apiThird: api ? '<li>Google, שביומן ובמייל שלה נשמר התור.</li>' : '',
+    termsBook: api
+      ? '<h2>קביעת תור</h2>\n<p>התור נקבע כשמופיעה באתר ההודעה "התור נקבע". השעה נשמרת ביומן של המספרה, ואף אחד אחר לא יכול לקבוע אותה. אם המספרה צריכה לשנות את התור, היא פונה אליך בטלפון שהשארת.</p>'
+      : '<h2>בקשה לתור אינה תור</h2>\n<p>האתר מציג את שעות הפתיחה, ואינו יודע אילו תורים פנויים. שליחת בקשה אינה שומרת מקום. התור נקבע רק כשהמספרה מאשרת אותו.</p>',
+    waNote: api ? '' : wa ? 'הפרטים מגיעים למספרה רק אם לוחצים על שליחה בוואטסאפ.' : 'כרגע האתר בהדגמה, ולכן ההודעה מוצגת על המסך ולא נשלחת לאף אחד.',
+    servicesTag: tag(!c.services.approved || !c.gallery.approved, c.services.approved ? 'התמונות להמחשה' : 'המחירים והתמונות לדוגמה'),
     priceTag: tag(!c.services.approved, 'לדוגמה'), hoursTag: tag(!c.hours.approved, 'לדוגמה'),
     hoursLead: c.hours.approved ? '' : '<p class="lead"><span class="tag">השעות לדוגמה</span></p>',
     navAbout: showAbout ? '<a href="#about">אודות</a>' : '', navFaq: faq.length ? '<a href="#faq">שאלות</a>' : '',
-    services: list(c.services.items, s => `    <li><button type="button" class="card" data-g="service" data-v="${s.id}" aria-pressed="false">
-      <b>${esc(s.name)}</b><span class="min">כ־${s.min} דקות</span><i>${s.price} ₪</i><span class="pick" aria-hidden="true"></span>
-    </button></li>`),
+    services: list(c.services.items, (s, n) => `    <li>
+      <button type="button" data-g="service" data-v="${s.id}" aria-pressed="${n === 0}"><b>${esc(s.name)}</b><i>${s.price} ₪</i></button>
+      <div class="more"><div class="inside">
+        <span class="shot">${img(s.photo, '', '(min-width:760px) 36vw, 46vw')}</span>
+        <div><p>${esc(s.line)}</p><p class="min">כ־${s.min} דקות</p><a class="btn" href="#book">לקביעת תור</a></div>
+      </div></div>
+    </li>`),
     serviceChips: list(c.services.items, s => `<button type="button" data-g="service" data-v="${s.id}" aria-pressed="false">${esc(s.name)}</button>`),
     galleryNote: c.gallery.approved ? 'עבודות מהמספרה.' : 'התמונות להמחשה בלבד, ולא צולמו במספרה.',
     galleryTag: c.gallery.approved ? '' : '<span class="tag">תמונה להמחשה</span>',
@@ -132,7 +146,7 @@ ${list(faq, f => `      <details><summary>${esc(f.q)}</summary><p>${esc(f.a)}${t
 </section>` : '',
     hours: list(c.hours.week, (h, i) => `        <li data-dow="${i}"><span>${DAYS[i]}</span><span>${h ? `<span dir="ltr">${h[0]}:00 – ${h[1]}:00</span>` : 'סגור'}</span></li>`),
     ways: list(ways, ([k, html]) => `        <div><dt>${k}</dt><dd>${html || '<span class="soon">יתווסף אחרי אישור העסק</span>'}</dd></div>`),
-    sendLabel: c.booking.api ? 'שליחת הבקשה' : wa ? 'מעבר לוואטסאפ' : 'הכנת הבקשה',
+    sendLabel: api ? 'קביעת התור' : wa ? 'מעבר לוואטסאפ' : 'קביעת תור לדוגמה',
     sample: demo ? '<p class="sample">האתר בגרסת הדגמה. המחירים, השעות והטקסטים הם דוגמה, והתמונות הן ממאגר Unsplash, עד שיוחלפו בחומרים של המספרה.</p>' : '',
   };
 }
@@ -155,6 +169,20 @@ async function main() {
   await build({ ...js, entryPoints: ['src/pole.js'], outfile: 'pole.js' });
   await build({ ...js, entryPoints: ['src/app.js'], outfile: 'app.js', external: ['./pole.js*'], define: { POLE: JSON.stringify(`./pole.js?v=${hash('pole.js')}`) } });
   await build({ entryPoints: ['src/style.css'], outfile: 'style.css', minify: true, bundle: true, external: ['fonts/*'], target: ['safari16', 'chrome111'] });
+
+  // הכללים שהיומן קורא מהאתר, והקוד שמדביקים ב־Apps Script
+  mkdirSync('server', { recursive: true });
+  writeFileSync('booking-rules.json', JSON.stringify({
+    name: c.name, services: { items: c.services.items.map(({ id, name, min, price }) => ({ id, name, min, price })) },
+    hours: { week: c.hours.week, closedDates: c.hours.closedDates },
+    booking: { daysAhead: c.booking.daysAhead, stepMinutes: c.booking.stepMinutes, noticeMinutes: c.booking.noticeMinutes },
+  }));
+  await build({
+    entryPoints: ['src/server.js'], outfile: 'server/Code.gs', bundle: true, format: 'iife', globalName: 'Shop', target: 'es2020', charset: 'utf8',
+    define: { SITE: JSON.stringify(c.url.replace(/\/?$/, '/')) },
+    banner: { js: '// נוצר אוטומטית מ־src/server.js. מדביקים את כל הקובץ ב־Apps Script.' },
+    footer: { js: 'function doGet() { return Shop.doGet(); }\nfunction doPost(e) { return Shop.doPost(e); }\nfunction setup() { Shop.setup(); }' },
+  });
 
   const data = { ...parts(c), v: hash('style.css'), av: hash('app.js') };
   data.head = fill(readFileSync('src/head.html', 'utf8'), data);

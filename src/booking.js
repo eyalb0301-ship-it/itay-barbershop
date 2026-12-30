@@ -1,15 +1,16 @@
 // כללי התורים, בלי תלות בדף. הזמן תמיד לפי ישראל, גם אם הטלפון מוגדר אחרת.
 export const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
-const clock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Jerusalem', hourCycle: 'h23',
-  year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-});
+const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 const pad = n => String(n).padStart(2, '0');
 export const time = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 
 // { key: '2027-01-15', minutes: דקות מאז חצות }
 export function israelNow(date = new Date()) {
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jerusalem', hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  });
   const p = Object.fromEntries(clock.formatToParts(date).map(x => [x.type, x.value]));
   return { key: `${p.year}-${p.month}-${p.day}`, minutes: +p.hour * 60 + +p.minute };
 }
@@ -17,7 +18,7 @@ export function israelNow(date = new Date()) {
 export function dayInfo(key) {
   const [y, m, d] = key.split('-').map(Number);
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return { key, dow, name: DAYS[dow], short: `${d}.${m}` };
+  return { key, dow, name: DAYS[dow], short: `${d}.${m}`, date: d, month: MONTHS[m - 1] };
 }
 
 export function upcomingDays(cfg, now = israelNow()) {
@@ -26,7 +27,7 @@ export function upcomingDays(cfg, now = israelNow()) {
     dayInfo(new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10)));
 }
 
-// שעות שבהן המספרה פתוחה והשירות מסתיים לפני הסגירה. זו לא בדיקה של תורים פנויים.
+// שעות שבהן המספרה פתוחה והשירות מסתיים לפני הסגירה. תפוס או פנוי נבדק ב־isBusy.
 export function openTimes(cfg, key, service, now = israelNow()) {
   const open = cfg.hours.week[dayInfo(key).dow];
   if (!open || key < now.key || cfg.hours.closedDates.includes(key)) return [];
@@ -37,13 +38,19 @@ export function openTimes(cfg, key, service, now = israelNow()) {
   return out;
 }
 
+export const minutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
+
+// busy: רשימת טווחים תפוסים בדקות, [[660, 700]]. תור חופף גם אם הוא מתחיל באמצע תור אחר.
+export const isBusy = (busy, start, length) => busy.some(([from, to]) => start < to && start + length > from);
+
 // מחזיר מספר נייד ישראלי בצורה 05XXXXXXXX, או מחרוזת ריקה אם אינו תקין
 export function mobile(text) {
   const n = text.replace(/[\s\-().]/g, '').replace(/^(\+|00)?972/, '0').replace(/^00/, '0');
   return /^05\d{8}$/.test(n) ? n : '';
 }
 
-export const cleanName = text => text.replace(/\s+/g, ' ').trim().slice(0, 60);
+// אותיות, ספרות, גרש ומקף בלבד, כדי שאי אפשר יהיה להכניס קישורים להודעה שהמספרה מקבלת
+export const cleanName = text => text.replace(/[^\p{L}\p{M}\p{N}\s'"׳״-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 
 // בודק את כל הבקשה מחדש ברגע השליחה, כי הדף יכול להישאר פתוח שעות
 export function check(cfg, r, now = israelNow()) {
@@ -68,4 +75,13 @@ export function message(cfg, r) {
     `טלפון: ${mobile(r.phone)}`,
     'אשמח לאישור.',
   ].join('\n');
+}
+
+// ההודעה שהמספרה מקבלת על תור חדש
+export function notice(cfg, r) {
+  const s = cfg.services.items.find(x => x.id === r.service), d = dayInfo(r.day), start = minutes(r.time);
+  return {
+    title: `תור חדש: ${cleanName(r.name)}, יום ${d.name} ${d.short} בשעה ${r.time}`,
+    lines: [`${s.name}, ${r.time} עד ${time(start + s.min)}`, `טלפון: ${mobile(r.phone)}`],
+  };
 }

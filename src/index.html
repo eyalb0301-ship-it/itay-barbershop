@@ -77,9 +77,9 @@
 </div>
 
 <section class="band services" id="services">
-  <h2>שירותים ומחירים</h2>
-  <p class="lead">נוגעים בשירות כדי לבחור אותו לתור.{{priceTag}}</p>
-  <ul class="cards" id="menu">
+  <h2>מה עושים היום?</h2>
+  <p class="lead">שירותים ומחירים. נוגעים בפס כדי לבחור.{{servicesTag}}</p>
+  <ul class="stripes" id="menu">
 {{services}}
   </ul>
 </section>
@@ -106,44 +106,46 @@
 
 <section class="band blue slant book" id="book">
   <div class="wrap">
-    <div class="intro">
-      <h2>קביעת תור</h2>
-      <p>בוחרים, משאירים פרטים ושולחים בקשה. התור נקבע רק אחרי שהמספרה מאשרת.</p>
-      <div class="ticket" id="ticket" aria-live="polite">
-        <p class="state" id="state">בקשה בהכנה</p>
-        <p class="what" id="tWhat"></p>
-        <dl>
-          <div><dt>מתי</dt><dd id="tWhen"></dd></div>
-          <div><dt>זמן משוער</dt><dd id="tMin"></dd></div>
-          <div><dt>מחיר{{priceTag}}</dt><dd id="tPrice"></dd></div>
-        </dl>
-      </div>
-    </div>
+    <h2>קביעת תור</h2>
+    <p class="lead">{{bookIntro}}</p>
+    <noscript><p class="lead">כדי לבחור תור באתר צריך להפעיל JavaScript בדפדפן.</p></noscript>
     <form id="form" novalidate>
-      <noscript><p>כדי לבחור תור באתר צריך להפעיל JavaScript בדפדפן.</p></noscript>
-      <fieldset id="fService" tabindex="-1"><legend>1. שירות</legend><div class="chips wrapit">
+      <div class="picks">
+        <fieldset id="fService" tabindex="-1"><legend>מה עושים?</legend><div class="chips">
 {{serviceChips}}
-      </div></fieldset>
-      <fieldset><legend>2. יום</legend><div class="chips days" id="fDay" tabindex="-1"></div></fieldset>
-      <fieldset aria-describedby="timeNote"><legend>3. שעה מועדפת</legend>
-        <div class="chips times" id="fTime" tabindex="-1"></div>
-        <p class="hint" id="timeNote">אלה שעות הפתיחה{{hoursTag}}, ולא בדיקה של תורים פנויים. המספרה תאשר אם השעה פנויה.</p>
-      </fieldset>
-      <div class="pair">
-        <div><label for="fName">4. שם</label>
-        <input id="fName" name="name" required maxlength="60" aria-describedby="note" autocomplete="name" placeholder="איך קוראים לך?"></div>
-        <div><label for="fPhone">5. טלפון נייד</label>
-        <input id="fPhone" name="tel" type="tel" inputmode="tel" required maxlength="20" aria-describedby="note" autocomplete="tel" dir="ltr" placeholder="05X-XXX-XXXX"></div>
+        </div></fieldset>
+        <fieldset><legend>באיזה יום?</legend><div class="days" id="fDay" tabindex="-1"></div></fieldset>
+        <fieldset aria-describedby="timeNote"><legend>באיזו שעה?</legend>
+          <div class="times" id="fTime" tabindex="-1"></div>
+          <p class="hint" id="timeNote">{{timeNote}}</p>
+        </fieldset>
+        <fieldset><legend>מי מגיע?</legend>
+          <div class="pair">
+            <div><label for="fName">שם</label>
+            <input id="fName" name="name" required maxlength="60" aria-describedby="note" autocomplete="name"></div>
+            <div><label for="fPhone">טלפון נייד</label>
+            <input id="fPhone" name="tel" type="tel" inputmode="tel" required maxlength="20" aria-describedby="note" autocomplete="tel" dir="ltr" placeholder="05X-XXX-XXXX"></div>
+          </div>
+          <p class="hint">{{formNote}}</p>
+        </fieldset>
       </div>
-      <p class="hint">השם והטלפון משמשים רק להכנת הבקשה לתור, והאתר לא שומר אותם. <a href="privacy.html" target="_blank">מדיניות הפרטיות</a></p>
-      <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
-      <button class="btn" id="send" type="submit">{{sendLabel}}</button>
-      <p class="note" id="note" role="alert"></p>
-      <div class="done" id="done" tabindex="-1" hidden>
-        <h3 id="doneTitle"></h3>
-        <p id="doneText"></p>
-        <pre id="doneMsg"></pre>
-        <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
+      <div class="ticket">
+        <div aria-live="polite">
+          <p class="state" id="state"></p>
+          <p class="what" id="tWhat"></p>
+          <p class="clock" id="tTime"></p>
+          <p class="when" id="tWhen"></p>
+          <p class="cost"><span id="tMin"></span> <span><b id="tPrice"></b>{{priceTag}}</span></p>
+        </div>
+        <label class="agree" for="fAgree"><input type="checkbox" id="fAgree" required aria-describedby="note"> <span>קראתי את <a href="privacy.html" target="_blank">מדיניות הפרטיות</a> ואת <a href="terms.html" target="_blank">תנאי השימוש</a>, ואני מסכים/ה להם.</span></label>
+        <button class="btn" id="send" type="submit">{{sendLabel}}</button>
+        <p class="note" id="note" role="alert"></p>
+        <div class="done" id="done" tabindex="-1" hidden>
+          <h3 id="doneTitle"></h3>
+          <p id="doneText"></p>
+          <pre id="doneMsg"></pre>
+          <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
+        </div>
       </div>
     </form>
   </div>

@@ -1,24 +1,15 @@
-// החיבור למערכת תורים. כל עוד booking.api ריק בהגדרות, אין מערכת: שום דבר לא נבדק ולא נשמר.
-// מבנה הבקשות והתשובות מתואר ב־README.
-export function connect(base) {
-  if (!base) return null;
-  const call = async (path, options) => {
-    const res = await fetch(base.replace(/\/$/, '') + path, { ...options, signal: AbortSignal.timeout(8000) });
-    if (res.status === 409) return { status: 'taken' };
-    if (!res.ok) throw new Error(`booking api ${res.status}`);
-    return res.json();
-  };
+// החיבור ליומן (server/Code.gs). כל עוד booking.api ריק בהגדרות, אין יומן: שום דבר לא נבדק ולא נשמר.
+export function connect(url) {
+  if (!url) return null;
+  const read = async res => { if (!res.ok) throw new Error(`calendar ${res.status}`); return res.json(); };
+  // text/plain, כי Apps Script לא עונה לבדיקת CORS מקדימה
+  const post = request => fetch(url, {
+    method: 'POST', body: JSON.stringify(request), headers: { 'content-type': 'text/plain' }, signal: AbortSignal.timeout(20000),
+  }).then(read);
   return {
-    // שעות תפוסות ביום מסוים, או null אם לא ידוע
-    async taken(day, service) {
-      try {
-        const { taken } = await call(`/availability?${new URLSearchParams({ day, service })}`);
-        return Array.isArray(taken) ? taken : null;
-      } catch { return null; }
-    },
-    // requestId זהה בניסיון חוזר, כדי שהשרת לא ישמור פעמיים
-    create: request => call('/requests', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request),
-    }),
+    // { '2027-01-15': [[660, 700]] } או null אם לא ידוע
+    busy: () => fetch(url, { signal: AbortSignal.timeout(15000) }).then(read).then(r => r.busy || null, () => null),
+    // ניסיון חוזר אחד אחרי נפילת רשת. requestId זהה, ולכן השרת לא ירשום פעמיים.
+    create: request => post(request).catch(() => post(request)),
   };
 }
