@@ -178,7 +178,7 @@ export function mount(holder, story) {
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
-    const want = target(), calm = still.matches;
+    const want = target(), calm = still.matches || document.documentElement.classList.contains('calm');
     if (!cur || calm) cur = want;
     else for (const k in cur) cur[k] += (want[k] - cur[k]) * (1 - Math.exp(-dt * 9));
     boost += (Math.min(1.6, Math.abs(scrollY - lastY) / 60) - boost) * 0.12; lastY = scrollY;

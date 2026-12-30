@@ -9,7 +9,7 @@ h3{font-weight:800;font-size:19px;margin-top:32px}
 a{color:inherit}
 img{max-width:100%;display:block}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.skip{position:fixed;top:-99px;inset-inline-start:12px}
+.skip{position:fixed;top:-99px;background:#fff;color:var(--ink);inset-inline-start:12px}
 .skip:focus{top:12px;z-index:20;background:#fff;color:var(--ink);padding:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-family:inherit;font-weight:800;font-size:18px;line-height:1;text-decoration:none;cursor:pointer;transition:transform .2s}
 .btn:active{transform:scale(.97)}
@@ -100,6 +100,11 @@ footer{background:var(--red);color:#fff;overflow:hidden;padding:44px var(--pad) 
 .foot p:first-child{font-weight:800;font-size:20px}
 .foot a{display:inline-block;padding:11px 0;margin-inline-end:18px}
 .sample{font-size:15px}
+
+.pause{position:absolute;z-index:3;top:calc(var(--bar) + 12px);inset-inline-end:var(--pad);min-height:44px;padding:0 16px;border:2px solid #fff;border-radius:999px;background:var(--red);color:#fff;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.pause[aria-pressed=true]{background:#fff;color:var(--red)}
+form .btn{outline:2px solid #fff}
+form .btn:focus-visible{outline:4px solid #fff;outline-offset:4px}
 
 .dock{position:fixed;z-index:9;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 10px 30px #0e143059;transform:translateY(160%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
 .dock.show{transform:none;visibility:visible}

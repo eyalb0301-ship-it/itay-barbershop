@@ -25,6 +25,7 @@
 </head>
 <body>
 <a class="skip" href="#book">דילוג לקביעת תור</a>
+<button type="button" class="pause" id="pause" aria-pressed="false">עצירת התנועה</button>
 
 <header>
   <a class="logo" href="#top">איתי</a>
@@ -96,7 +97,7 @@
       <fieldset><legend>יום</legend><div class="chips days" id="fDay"></div></fieldset>
       <fieldset><legend>שעה מועדפת</legend><div class="chips times" id="fTime"></div></fieldset>
       <label for="fName">שם</label>
-      <input id="fName" name="name" autocomplete="name" placeholder="איך קוראים לך?">
+      <input id="fName" name="name" required aria-describedby="note" autocomplete="name" placeholder="איך קוראים לך?">
       <p class="sum" id="sum" aria-live="polite"></p>
       <button class="btn" id="send" type="submit">שליחה בוואטסאפ</button>
       <p class="note" id="note" role="status"></p>

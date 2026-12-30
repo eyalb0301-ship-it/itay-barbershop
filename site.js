@@ -112,6 +112,13 @@ const SHOP = {
   addEventListener('scroll', paint, { passive: true });
   addEventListener('resize', paint);
 
+  // עצירה והפעלה של תנועת העמוד
+  $('pause').addEventListener('click', () => {
+    const off = document.documentElement.classList.toggle('calm');
+    $('pause').setAttribute('aria-pressed', off);
+    dispatchEvent(new Event('scroll'));
+  });
+
   // שומר את הבחירות אם הדף מתעדכן בזמן שהוא פתוח
   const hot = window.claude?.hot;
   function save() { hot?.snapshot?.(() => ({ pick, name: $('fName').value })); }
