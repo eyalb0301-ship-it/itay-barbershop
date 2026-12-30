@@ -174,7 +174,7 @@ export function mount(holder, story) {
   const ease = u => u * u * (3 - 2 * u);
   function target() {
     const box = story.getBoundingClientRect(), set = aspect < 0.95 ? PHONE : WIDE;
-    const p = Math.min(set.length - 1, Math.max(0, -box.top / (box.height / set.length)));
+    const p = Math.min(set.length - 1, Math.max(0, -box.top * (set.length - 1) / (box.height - innerHeight * 0.55)));
     const i = Math.min(set.length - 2, Math.floor(p)), u = ease(p - i), a = set[i], b = set[i + 1], o = {};
     for (const k in a) o[k] = a[k] + (b[k] - a[k]) * u;
     return o;

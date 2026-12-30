@@ -60,6 +60,9 @@ export function mobile(text) {
   return /^05\d{8}$/.test(n) ? n : '';
 }
 
+// המספר לקישורי וואטסאפ: 9725XXXXXXXX, או מחרוזת ריקה
+export const waNumber = cfg => mobile(cfg.whatsapp || '').replace(/^0/, '972');
+
 // אותיות, ספרות, גרש ומקף בלבד, כדי שאי אפשר יהיה להכניס קישורים להודעה שהמספרה מקבלת
 export const cleanName = text => text.replace(/[^\p{L}\p{M}\p{N}\s'"׳״-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 

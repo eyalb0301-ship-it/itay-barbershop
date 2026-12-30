@@ -1,36 +1,45 @@
 // ═════ ההגדרות של המספרה. זה הקובץ היחיד שצריך לערוך ═════
 // אחרי כל שינוי מריצים: npm run build
-//
-// כל פרט עסקי נכתב כך: { value: '...', approved: false }
-// הפרט יופיע באתר רק אחרי שמשנים ל־approved: true, כלומר רק אחרי שהעסק אישר אותו.
 
-export default {
-  // 'demo' = אתר הדגמה: סרגל הדגמה, חסום לגוגל, תוכן לדוגמה מסומן.
-  // 'live' = עסק פעיל. הבנייה תיעצר ותפרט מה חסר, אם חסרים פרטי חובה.
-  mode: 'demo',
+// ───── פרטי העסק ─────
+// ממלאים רק אחרי שהעסק אישר לפרסם. שדה ריק = הפרט לא מופיע באתר, והכפתור שלו כבוי.
+export const BUSINESS_CONFIG = {
+  // המתג היחיד של מצב ההדגמה: הסרגל העליון, כל התגיות ("לדוגמה", "טקסט זמני", "להמחשה") והחסימה לגוגל.
+  // false = עסק פעיל. אם עוד חסרים פרטי חובה או מחירים אמיתיים, הבנייה נעצרת ומפרטת מה חסר.
+  IS_DEMO: true,
 
   url: 'https://eyalb0301-ship-it.github.io/itay-barbershop/',
   name: 'המספרה של איתי',
   owner: 'איתי',
 
-  contact: {
-    whatsapp: { value: '', approved: false },  // קידומת בינלאומית, ספרות בלבד: 9725XXXXXXXX
-    phone: { value: '', approved: false },     // כפי שיוצג באתר: 05X-XXX-XXXX
-    address: { value: '', approved: false },   // רחוב, מספר ועיר
-    instagram: { value: '', approved: false }, // שם המשתמש בלבד, בלי @
-    email: { value: '', approved: false },
-  },
+  phone: '',     // כפי שיוצג באתר: 05X-XXX-XXXX
+  whatsapp: '',  // מספר נייד בכל צורה: 05X-XXX-XXXX או 9725XXXXXXXX
+  address: '',   // רחוב, מספר ועיר
+  waze: '',      // לא חובה. ריק = קישור ניווט שנבנה לבד מהכתובת
+  maps: '',      // לא חובה. קישור לגוגל מפות, ריק = נבנה לבד מהכתובת
+  instagram: '', // שם המשתמש בלבד, בלי @
+  email: '',
+  googleReviews: '', // קישור לעמוד הביקורות בגוגל
+
+  // שורה קצרה ליד כפתור השליחה. ריק = לא מופיעה
+  cancellationNote: 'צריך לבטל או מאחרים? עדכנו את המספרה מוקדם ככל האפשר.',
 
   // לדפי המדיניות
   legal: {
-    businessName: { value: '', approved: false },     // השם הרשום של העסק
-    businessId: { value: '', approved: false },       // ח.פ או עוסק
-    retention: { value: '', approved: false },        // כמה זמן נשמרות הודעות של לקוחות
-    cancellation: { value: '', approved: false },     // מדיניות ביטול תור
-    placeAccess: { value: '', approved: false },      // נגישות המקום: כניסה, מדרגות, חניה, שירותים
-    accessContact: { value: '', approved: false },    // איש קשר לפניות נגישות
-    accessReview: { value: '', approved: false },     // בדיקת מורשה נגישות: מי ומתי
+    businessName: '',  // השם הרשום של העסק
+    businessId: '',    // ח.פ או עוסק
+    retention: '',     // כמה זמן נשמרות הודעות של לקוחות
+    cancellation: '',  // מדיניות ביטול תור, בנוסח המלא
+    placeAccess: '',   // נגישות המקום: כניסה, מדרגות, חניה, שירותים
+    accessContact: '', // איש קשר לפניות נגישות
+    accessReview: '',  // בדיקת מורשה נגישות: מי ומתי
   },
+};
+
+// ───── התוכן של האתר ─────
+// approved: true = התוכן אמיתי ואושר. כל עוד false, הוא מסומן בהדגמה ולא יעלה לאתר פעיל כאילו הוא אמיתי.
+export default {
+  ...BUSINESS_CONFIG,
 
   // המחירים והזמנים הם דוגמה, עד approved: true
   services: {
@@ -97,7 +106,6 @@ export default {
   // רק ביקורות אמיתיות, באישור מי שכתב אותן:
   // { name: 'שם', rating: 5, text: '...', date: '2027-01-15', source: 'google' }
   reviews: {
-    googleUrl: { value: '', approved: false }, // קישור לעמוד הביקורות בגוגל
     items: [],
   },
 

@@ -1,5 +1,5 @@
 import cfg from '../config.js';
-import { DAYS, check, dayInfo, isBusy, israelNow, message, minutes, mobile, openState, openTimes, upcomingDays } from './booking.js';
+import { DAYS, check, dayInfo, isBusy, israelNow, message, minutes, mobile, openState, openTimes, upcomingDays, waNumber } from './booking.js';
 import { connect } from './booking-api.js';
 
 const $ = id => document.getElementById(id);
@@ -9,7 +9,7 @@ const calm = () => reduced.matches || root.classList.contains('calm');
 
 // ───── קביעת תור ─────
 const api = connect(cfg.booking.api);
-const whatsapp = cfg.contact.whatsapp.approved ? cfg.contact.whatsapp.value : '';
+const whatsapp = waNumber(cfg);
 const pick = { service: cfg.services.items[0].id, day: '', time: '' };
 let busy = {};           // טווחים תפוסים לפי יום, מהיומן. בהדגמה: רק מה שנבחר על המסך הזה
 let step = 1;
@@ -164,8 +164,7 @@ function finish(r, state, title, text, lines, link) {
   $('doneText').textContent = text;
   $('doneMsg').textContent = lines;
   $('doneMsg').hidden = !lines;
-  $('doneLink').hidden = !link;
-  if (link) $('doneLink').href = link;
+  if (link) $('doneLink').href = link; // בלי מספר בהגדרות אין כאן קישור, רק כפתור כבוי
   $('form').classList.add('over');
   $('done').hidden = false;
   $('done').focus({ preventScroll: true });
@@ -274,11 +273,12 @@ $('lookList').addEventListener('click', e => { const b = e.target.closest('[data
 details();
 
 // ───── תמונה בגדול: אותו חלון ללוקבוק ול"העבודה מקרוב" ─────
-let album = looks, at = 0;
+let album = looks, at = 0, big = null; // התמונה נוצרת רק בפתיחה הראשונה
 function light(i) {
   at = (i + album.length) % album.length;
-  const g = album[at], im = $('lightImg');
+  const g = album[at], im = big ||= new Image(900, 1125);
   im.src = src(g.photo); im.alt = g.alt;
+  if (!im.isConnected) $('lightBox').prepend(im);
   $('lightName').textContent = g.name; $('lightName').lang = album === looks ? 'en' : 'he';
   $('lightText').textContent = g.text || '';
   $('lightCount').textContent = `${at + 1}/${album.length}`;

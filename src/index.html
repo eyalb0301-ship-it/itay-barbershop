@@ -47,9 +47,9 @@
 
 <main>
 <div id="story">
-  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt="" width="253" height="760"></picture></div></div>
+  <div class="holder" aria-hidden="true"><div class="stage" id="stage"><picture><source media="(min-width:760px)" srcset="pole-wide.webp"><img src="pole.webp" alt="" aria-hidden="true" width="253" height="760"></picture></div></div>
   <section class="hero dark" id="top">
-    <picture class="scene"><source media="(min-width:760px)" srcset="photos/hero-wide.webp"><img src="photos/hero.webp" alt="" width="1000" height="1500" fetchpriority="high"></picture>
+    <picture class="scene"><source media="(min-width:760px)" srcset="photos/hero-wide.webp"><img src="photos/hero.webp" alt="" aria-hidden="true" width="1000" height="1500" fetchpriority="high"></picture>
     <button type="button" class="pause" id="pause" aria-pressed="false">עצירת התנועה</button>
     <h1><span>המספרה של</span> <b>{{owner}}</b></h1>
     <div class="say">
@@ -158,14 +158,16 @@
           <button class="btn" id="send" type="submit" hidden>{{sendLabel}}</button>
           <button class="btn line" id="back" type="button" hidden>חזרה</button>
         </div>
+        {{cancelNote}}
         <div class="done" id="done" tabindex="-1" hidden>
           <h3 id="doneTitle"></h3>
           <p id="doneText"></p>
           <pre id="doneMsg"></pre>
           <div class="acts">
-            <a class="btn" id="doneLink" target="_blank" rel="noopener noreferrer" hidden>פתיחת וואטסאפ</a>
+            {{doneWa}}
             <button class="btn line" id="again" type="button">תור נוסף</button>
           </div>
+          {{waOff}}
         </div>
       </form>
       <aside class="ticket" aria-label="סיכום הבקשה">
@@ -217,10 +219,10 @@
   </div>
 </footer>
 
-<a class="btn dock" id="dock" href="#book">קביעת תור</a>
+<nav class="dock" id="dock" aria-label="קיצורי דרך"><a class="btn" href="#book">קביעת תור</a>{{dockWa}}</nav>
 
 <dialog class="light" id="light" aria-label="תמונה בגדול">
-  <figure><img id="lightImg" alt="" width="900" height="1125">
+  <figure id="lightBox">
     <figcaption><b id="lightName"></b> <span id="lightText"></span> {{galleryTag}}</figcaption></figure>
   <div class="tools">
     <button type="button" data-step="-1">הקודמת</button>

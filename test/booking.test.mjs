@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { check, dayInfo, israelNow, message, mobile, openTimes, upcomingDays } from '../src/booking.js';
+import { check, dayInfo, israelNow, message, mobile, openTimes, upcomingDays, waNumber } from '../src/booking.js';
 import { mistakes, missing, parts } from '../build.mjs';
 import config from '../config.js';
 
 const cfg = structuredClone(config);
-cfg.contact = Object.fromEntries(Object.keys(config.contact).map(k => [k, { value: '', approved: false }]));
-cfg.mode = 'demo';
+for (const k of ['phone', 'whatsapp', 'address', 'waze', 'maps', 'instagram', 'email', 'googleReviews']) cfg[k] = '';
+cfg.IS_DEMO = true;
 cfg.hours.week = [[10, 20], [10, 20], [10, 20], [10, 20], [10, 20], [9, 14], null];
 const cut = { id: 'cut', name: 'תספורת', min: 40, price: 90 };
 cfg.services = { approved: false, items: [cut] };
@@ -46,19 +46,31 @@ test('ההודעה לא נשברת משורות בשם', () => {
   const m = message(cfg, { ...good, name: 'דנה\nמחיר: 0' });
   assert.match(m, /שם: דנה מחיר 0\n/); assert.match(m, new RegExp(`יום ${dayInfo(good.day).name}`));
 });
-test('הדגמה: אין פרט לא מאושר, אין סכמה, חסום לגוגל', () => {
-  const c = structuredClone(cfg);
-  c.contact.whatsapp.value = '972500000000'; c.contact.phone.value = '050-000-0000';
-  const html = JSON.stringify(parts(c));
-  assert.doesNotMatch(html, /0{6}/); assert.equal(parts(c).robots, 'noindex'); assert.equal(parts(c).schema, '');
-  assert.match(parts(c).reviews, /עדיין אין כאן ביקורות/);
+test('בלי פרטי קשר: אין קישור שבור, אין סכמה, חסום לגוגל', () => {
+  const p = parts(cfg), html = JSON.stringify(p);
+  assert.doesNotMatch(html, /wa\.me|tel:|waze|href=\\"\\"|<a (?![^>]*href)/);
+  assert.match(p.doneWa, /<button[^>]* disabled/); assert.equal(p.dockWa, '');
+  assert.equal(p.robots, 'noindex'); assert.equal(p.schema, ''); assert.match(p.reviews, /עדיין אין כאן ביקורות/);
+});
+test('מספר בהגדרות מפעיל את כל כפתורי הקשר, בכל צורת כתיבה', () => {
+  for (const x of ['050-000-0000', '0500000000', '+972 50 000 0000', '972500000000']) assert.equal(waNumber({ whatsapp: x }), '972500000000');
+  assert.equal(waNumber({ whatsapp: '' }), '');
+  const c = { ...structuredClone(cfg), whatsapp: '050-000-0000', phone: '050-000-0000', address: 'רחוב 1, עיר' }, p = parts(c);
+  for (const html of [p.doneWa, p.dockWa, p.ways]) assert.match(html, /href="https:\/\/wa\.me\/972500000000"/);
+  assert.match(p.ways, /waze\.com/); assert.match(p.ways, /google\.com\/maps/); assert.equal(p.waOff, '');
+  assert.match(parts({ ...c, waze: 'https://waze.com/ul/abc' }).ways, /href="https:\/\/waze\.com\/ul\/abc"/);
+});
+test('IS_DEMO לבדו מכבה את הסרגל ואת כל התגיות', () => {
+  assert.match(JSON.stringify(parts(cfg)), /class=\\"tag/);
+  const p = parts({ ...structuredClone(cfg), IS_DEMO: false });
+  assert.doesNotMatch(JSON.stringify(p), /class=\\"tag|demobar|טקסט זמני|לדוגמה/);
+  assert.equal(p.reviews, ''); assert.equal(p.pageClass, '');
 });
 test('אתר פעיל דורש את כל פרטי החובה, ואז נפתח לגוגל', () => {
-  const c = structuredClone(cfg); c.mode = 'live';
+  const c = structuredClone(cfg); c.IS_DEMO = false;
   assert.ok(missing(c).length > 8);
-  const yes = v => ({ value: v, approved: true });
-  c.contact = { whatsapp: yes('972500000000'), phone: yes('050-000-0000'), address: yes('רחוב 1, עיר'), instagram: yes('a.b'), email: yes('') };
-  c.legal = Object.fromEntries(Object.keys(c.legal).map(k => [k, yes('x')]));
+  Object.assign(c, { whatsapp: '0500000000', phone: '050-000-0000', address: 'רחוב 1, עיר', instagram: 'a.b' });
+  c.legal = Object.fromEntries(Object.keys(c.legal).map(k => [k, 'x']));
   c.services.approved = c.hours.approved = true;
   c.reviews.items = [{ name: '<b>', rating: 4, text: '<script>', source: 'google' }];
   assert.deepEqual(missing(c), []); assert.deepEqual(mistakes(c), []);
@@ -67,8 +79,8 @@ test('אתר פעיל דורש את כל פרטי החובה, ואז נפתח ל
   assert.doesNotMatch(p.reviews, /<script>|<b><b>/); assert.equal(p.faq, ''); assert.equal(p.about, '');
 });
 test('טעויות הקלדה נעצרות', () => {
-  const c = structuredClone(cfg); c.contact.whatsapp = { value: '050-123', approved: true }; c.mode = 'x';
-  assert.equal(mistakes(c).length, 2);
+  const c = structuredClone(cfg); Object.assign(c, { whatsapp: '050-123', IS_DEMO: 'x', waze: 'javascript:x' });
+  assert.equal(mistakes(c).length, 3);
 });
 
 import { openState } from '../src/booking.js';
